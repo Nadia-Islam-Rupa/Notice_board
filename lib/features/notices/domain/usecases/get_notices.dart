@@ -7,7 +7,7 @@ class GetNotices {
 
   final NoticeRepository _repository;
 
-  Future<List<Notice>> call({bool unreadOnly = false}) {
+  Future<NoticeFeed> call({bool unreadOnly = false}) {
     return _repository.getNotices(unreadOnly: unreadOnly);
   }
 }

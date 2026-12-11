@@ -61,23 +61,26 @@ void main() {
   });
 
   group('NoticeRepositoryImpl', () {
-    test('fetches all notices and merges local read overrides', () async {
-      await localStorage.saveReadState('n_001', true);
+    test(
+      'fetches all notices sorted newest first and merges local read overrides',
+      () async {
+        await localStorage.saveReadState('n_001', true);
 
-      final notices = await repository.getNotices();
+        final feed = await repository.getNotices();
 
-      expect(notices, hasLength(2));
-      expect(notices.first.id, 'n_001');
-      expect(notices.first.isRead, isTrue);
-      expect(notices.last.isRead, isTrue);
-    });
+        expect(feed.notices, hasLength(2));
+        expect(feed.notices.first.id, 'n_002');
+        expect(feed.notices.last.id, 'n_001');
+        expect(feed.notices.last.isRead, isTrue);
+      },
+    );
 
     test('fetches only unread notices when unreadOnly is true', () async {
-      final unread = await repository.getNotices(unreadOnly: true);
+      final feed = await repository.getNotices(unreadOnly: true);
 
-      expect(unread, hasLength(1));
-      expect(unread.first.id, 'n_001');
-      expect(unread.first.isRead, isFalse);
+      expect(feed.notices, hasLength(1));
+      expect(feed.notices.first.id, 'n_001');
+      expect(feed.notices.first.isRead, isFalse);
     });
 
     test(
@@ -86,8 +89,8 @@ void main() {
         await repository.markNoticeRead('n_001');
 
         expect(localStorage.getReadStates()['n_001'], isTrue);
-        final unread = await repository.getNotices(unreadOnly: true);
-        expect(unread, isEmpty);
+        final feed = await repository.getNotices(unreadOnly: true);
+        expect(feed.notices, isEmpty);
       },
     );
 
@@ -125,8 +128,8 @@ void main() {
         throwsA(isA<NetworkException>()),
       );
 
-      final notices = await repository.getNotices();
-      expect(notices, hasLength(2));
+      final feed = await repository.getNotices();
+      expect(feed.notices, hasLength(2));
     });
 
     test('validates JSON asset format', () {

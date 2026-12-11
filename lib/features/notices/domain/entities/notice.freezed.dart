@@ -23,7 +23,7 @@ mixin _$Notice {
   String get titleBn => throw _privateConstructorUsedError;
   String get bodyEn => throw _privateConstructorUsedError;
   String get bodyBn => throw _privateConstructorUsedError;
-  String get publishedAt => throw _privateConstructorUsedError;
+  DateTime get publishedAt => throw _privateConstructorUsedError;
   bool get isRead => throw _privateConstructorUsedError;
   String? get attachmentUrl => throw _privateConstructorUsedError;
 
@@ -45,7 +45,7 @@ abstract class $NoticeCopyWith<$Res> {
     String titleBn,
     String bodyEn,
     String bodyBn,
-    String publishedAt,
+    DateTime publishedAt,
     bool isRead,
     String? attachmentUrl,
   });
@@ -105,7 +105,7 @@ class _$NoticeCopyWithImpl<$Res, $Val extends Notice>
             publishedAt: null == publishedAt
                 ? _value.publishedAt
                 : publishedAt // ignore: cast_nullable_to_non_nullable
-                      as String,
+                      as DateTime,
             isRead: null == isRead
                 ? _value.isRead
                 : isRead // ignore: cast_nullable_to_non_nullable
@@ -135,7 +135,7 @@ abstract class _$$NoticeImplCopyWith<$Res> implements $NoticeCopyWith<$Res> {
     String titleBn,
     String bodyEn,
     String bodyBn,
-    String publishedAt,
+    DateTime publishedAt,
     bool isRead,
     String? attachmentUrl,
   });
@@ -194,7 +194,7 @@ class __$$NoticeImplCopyWithImpl<$Res>
         publishedAt: null == publishedAt
             ? _value.publishedAt
             : publishedAt // ignore: cast_nullable_to_non_nullable
-                  as String,
+                  as DateTime,
         isRead: null == isRead
             ? _value.isRead
             : isRead // ignore: cast_nullable_to_non_nullable
@@ -236,7 +236,7 @@ class _$NoticeImpl extends _Notice {
   @override
   final String bodyBn;
   @override
-  final String publishedAt;
+  final DateTime publishedAt;
   @override
   final bool isRead;
   @override
@@ -297,7 +297,7 @@ abstract class _Notice extends Notice {
     required final String titleBn,
     required final String bodyEn,
     required final String bodyBn,
-    required final String publishedAt,
+    required final DateTime publishedAt,
     required final bool isRead,
     final String? attachmentUrl,
   }) = _$NoticeImpl;
@@ -316,7 +316,7 @@ abstract class _Notice extends Notice {
   @override
   String get bodyBn;
   @override
-  String get publishedAt;
+  DateTime get publishedAt;
   @override
   bool get isRead;
   @override

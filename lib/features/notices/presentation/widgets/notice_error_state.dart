@@ -11,8 +11,8 @@ class NoticeErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final circleBg = isDark ? AppColors.darkErrorSoft : AppColors.errorLight;
+    final colors = NoticeColors.of(context);
+    final errorColor = Theme.of(context).colorScheme.error;
 
     return Center(
       child: Padding(
@@ -21,16 +21,16 @@ class NoticeErrorState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 72,
-              height: 72,
+              width: AppSpacing.stateCircleSize,
+              height: AppSpacing.stateCircleSize,
               decoration: BoxDecoration(
-                color: circleBg,
+                color: colors.errorSoft,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.warning_amber_rounded,
-                size: 34,
-                color: AppColors.error,
+                size: AppSpacing.stateIconSize,
+                color: errorColor,
               ),
             ),
             const SizedBox(height: AppSpacing.md),

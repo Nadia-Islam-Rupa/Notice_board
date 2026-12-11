@@ -18,7 +18,7 @@ A single-screen Flutter notice board application built with Feature-First Clean 
   - `POST /notices/{id}/read`
   - `POST /notices/{id}/unread`
   - `POST /notices/read-all`
-  - Configurable artificial latency (5s default for loading-state verification, switchable to 500ms for demo) and one-shot debug switches for load/save failures and empty responses.
+  - Configurable artificial latency (5s default for loading-state verification per brief, switchable to 500ms in debug mode) and a `kDebugMode`-only debug menu (`Fail next load once`, `Fail next save once`, `Return empty list once`). Because the app uses an in-process Dio mock interceptor with no live backend, turning off device Wi-Fi does not trigger a network error—use the debug switch instead.
 - **Local Persistence (`SharedPreferences`)**:
   - Read/unread states survive app restarts.
   - Initial server data never overwrites previously saved local read states.
@@ -96,11 +96,13 @@ lib/
    flutter run
    ```
 
-> **Tip for Evaluators**: Tap the tune/sliders icon in the header to switch between the 5-second verification delay and 500ms demo delay, or arm one-shot simulated failures (`Fail next load once`, `Fail next save once`, `Return empty list once`) and reset local/mock read states.
+> **Tip for Evaluators**: In debug builds (`kDebugMode`), tap the bug icon in the header to switch between the 5-second verification delay and 500ms demo delay, or arm one-shot simulated failures (`Fail next load once`, `Fail next save once`, `Return empty list once`).
 
 ## Architecture Decisions
 
-- **Feature-First Clean Architecture**: `domain` contains pure Dart entities, repository contracts, and use cases without Flutter UI or data dependencies. `presentation` interacts only with `domain` and `app_providers.dart`, never importing `data` directly.
+- **Feature-First Clean Architecture**: `domain` contains pure Dart entities, repository contracts, and use cases without Flutter UI or data dependencies. `presentation` interacts only with `domain` and its own `@riverpod` dependency providers, never importing `data` directly in screens or widgets.
+- **Pass-through Layers (`NoticeLocalDataSource` & Use Cases)**: Kept intentionally thin to preserve strict boundary contracts between `domain` and `data` so local storage or individual business rules can evolve independently without touching the UI.
+- **ThemeExtension (`NoticeColors`)**: All light/dark notice surface, border, and accent colors are provided via `Theme.of(context).extension<NoticeColors>()` rather than hardcoded `isDark` checks in widgets.
 - **Dio Mock Interceptor**: Using a real `Dio` client with `MockNoticeInterceptor` preserves realistic HTTP request/response shapes, headers, and error handling (`DioException` -> `NetworkException`) without requiring a live backend.
 
 ## Optimistic Update & Rollback Strategy

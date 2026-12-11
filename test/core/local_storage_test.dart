@@ -43,7 +43,7 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       final storage = LocalStorage(prefs);
 
-      expect(storage.getThemeMode(), ThemeMode.light);
+      expect(storage.getThemeMode(), ThemeMode.system);
 
       await storage.saveThemeMode(ThemeMode.dark);
       expect(storage.getThemeMode(), ThemeMode.dark);

@@ -15,11 +15,10 @@ class NoticeUnreadBadge extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark
-        ? AppColors.darkSurfaceUnread
-        : AppColors.primaryLight;
-    final fgColor = isDark ? AppColors.darkPrimaryAccent : AppColors.primary;
+    final colors = NoticeColors.of(context);
+    final formattedCount = NumberFormat.decimalPattern(
+      context.locale.toLanguageTag(),
+    ).format(unreadCount);
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -27,13 +26,13 @@ class NoticeUnreadBadge extends StatelessWidget {
         vertical: AppSpacing.xxs,
       ),
       decoration: BoxDecoration(
-        color: bgColor,
+        color: colors.accentSoft,
         borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
       ),
       child: Text(
-        context.tr('unread_count_label', namedArgs: {'count': '$unreadCount'}),
+        context.tr('unread_count_label', namedArgs: {'count': formattedCount}),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: fgColor,
+          color: colors.accent,
           fontWeight: FontWeight.w700,
         ),
       ),

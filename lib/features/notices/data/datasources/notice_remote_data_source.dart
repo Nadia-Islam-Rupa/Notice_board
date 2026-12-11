@@ -2,8 +2,13 @@ import 'package:dio/dio.dart';
 import 'package:notice_board/core/error/app_exception.dart';
 import 'package:notice_board/features/notices/data/models/notice_model.dart';
 
+typedef RemoteNoticeResponse = ({
+  DateTime serverTime,
+  List<NoticeModel> notices,
+});
+
 abstract interface class NoticeRemoteDataSource {
-  Future<List<NoticeModel>> getNotices({bool unreadOnly = false});
+  Future<RemoteNoticeResponse> getNotices({bool unreadOnly = false});
 
   Future<void> markNoticeRead(String id);
 
@@ -19,7 +24,7 @@ class NoticeRemoteDataSourceImpl implements NoticeRemoteDataSource {
   final Dio _dio;
 
   @override
-  Future<List<NoticeModel>> getNotices({bool unreadOnly = false}) async {
+  Future<RemoteNoticeResponse> getNotices({bool unreadOnly = false}) async {
     try {
       final response = await _dio.get<Map<String, dynamic>>(
         '/notices',
@@ -30,13 +35,19 @@ class NoticeRemoteDataSourceImpl implements NoticeRemoteDataSource {
         throw const DataParsingException('Invalid notices payload.');
       }
 
+      final rawServerTime = data['server_time'];
+      final serverTime = rawServerTime is String
+          ? (DateTime.tryParse(rawServerTime) ?? DateTime.now())
+          : DateTime.now();
+
       final rawList = data['notices'] as List<dynamic>;
-      return rawList
+      final models = rawList
           .map(
             (item) =>
                 NoticeModel.fromJson(Map<String, dynamic>.from(item as Map)),
           )
           .toList();
+      return (serverTime: serverTime, notices: models);
     } on DioException catch (e) {
       throw NetworkException(
         e.message ?? 'Failed to load notices.',

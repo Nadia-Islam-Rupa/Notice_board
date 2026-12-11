@@ -32,7 +32,7 @@ class Notice with _$Notice {
     required String titleBn,
     required String bodyEn,
     required String bodyBn,
-    required String publishedAt,
+    required DateTime publishedAt,
     required bool isRead,
     String? attachmentUrl,
   }) = _Notice;
@@ -45,3 +45,6 @@ class Notice with _$Notice {
     return languageCode == 'bn' ? bodyBn : bodyEn;
   }
 }
+
+/// Result returned by fetching notices, including server reference time.
+typedef NoticeFeed = ({DateTime serverTime, List<Notice> notices});

@@ -2,7 +2,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:notice_board/core/constants/app_constants.dart';
 import 'package:notice_board/core/theme/app_spacing.dart';
-import 'package:notice_board/features/notices/presentation/providers/notice_provider.dart';
 import 'package:notice_board/features/notices/presentation/state/notice_state.dart';
 import 'package:notice_board/features/notices/presentation/widgets/notice_card.dart';
 import 'package:notice_board/features/notices/presentation/widgets/notice_empty_state.dart';
@@ -11,34 +10,49 @@ import 'package:notice_board/features/notices/presentation/widgets/notice_skelet
 
 /// Renders the main notice list, loading skeletons, empty state, or error state.
 class NoticeBody extends StatelessWidget {
-  const NoticeBody({super.key, required this.state, required this.controller});
+  const NoticeBody({
+    super.key,
+    required this.state,
+    required this.onRefresh,
+    required this.onRetry,
+    required this.onToggleNotice,
+    required this.onSetReadState,
+  });
 
   final NoticeState state;
-  final NoticeController controller;
+  final Future<void> Function() onRefresh;
+  final VoidCallback onRetry;
+  final ValueChanged<String> onToggleNotice;
+  final void Function(String noticeId, {required bool isRead, bool allowQueue})
+  onSetReadState;
 
   @override
   Widget build(BuildContext context) {
     if (state.isLoading) return const NoticeSkeleton();
     if (state.hasLoadError) {
-      return NoticeErrorState(onRetry: controller.loadNotices);
+      return NoticeErrorState(onRetry: onRetry);
     }
 
     return RefreshIndicator(
-      onRefresh: () => controller.loadNotices(isRefresh: true),
-      child: (state.isCompletelyEmpty || state.isFilteredEmpty)
+      onRefresh: onRefresh,
+      child: state.isEmptyView
           ? LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 child: SizedBox(
                   height: constraints.maxHeight,
-                  child: NoticeEmptyState(
-                    isUnreadFilterEmpty: state.isFilteredEmpty,
-                  ),
+                  child: NoticeEmptyState(reason: _emptyReason),
                 ),
               ),
             )
           : _buildListView(context),
     );
+  }
+
+  EmptyStateReason get _emptyReason {
+    if (state.isCompletelyEmpty) return EmptyStateReason.noNotices;
+    if (state.isUnreadFilterEmpty) return EmptyStateReason.unreadCaughtUp;
+    return EmptyStateReason.categoryEmpty;
   }
 
   Widget _buildListView(BuildContext context) {
@@ -57,24 +71,30 @@ class NoticeBody extends StatelessWidget {
         final notice = notices[index];
         return NoticeCard(
           notice: notice,
+          serverTime: state.serverTime,
           isExpanded: state.expandedNoticeId == notice.id,
           isPending:
               state.pendingNoticeIds.contains(notice.id) || state.isBulkMarking,
-          onTap: () => controller.toggleNotice(notice.id),
+          onTap: () => onToggleNotice(notice.id),
           onSwipeToggleRead: () {
             final nextRead = !notice.isRead;
-            controller.setReadState(notice.id, isRead: nextRead);
+            onSetReadState(notice.id, isRead: nextRead);
             _showSnackBar(
               context,
-              nextRead ? 'marked_as_read'.tr() : 'marked_as_unread'.tr(),
-              actionLabel: 'undo'.tr(),
-              onAction: () =>
-                  controller.setReadState(notice.id, isRead: !nextRead),
+              nextRead
+                  ? context.tr('marked_as_read')
+                  : context.tr('marked_as_unread'),
+              actionLabel: context.tr('undo'),
+              onAction: () => onSetReadState(
+                notice.id,
+                isRead: !nextRead,
+                allowQueue: true,
+              ),
             );
           },
           onAttachmentTap: (url) => _showSnackBar(
             context,
-            'attachment_opened_message'.tr(namedArgs: {'url': url}),
+            context.tr('attachment_opened_message', namedArgs: {'url': url}),
           ),
         );
       },

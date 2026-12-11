@@ -1,5 +1,6 @@
-import 'package:notice_board/app/providers/app_providers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:notice_board/features/notices/domain/entities/notice.dart';
+import 'package:notice_board/features/notices/presentation/providers/notice_dependencies.dart';
 import 'package:notice_board/features/notices/presentation/state/notice_state.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -9,7 +10,9 @@ part 'notice_provider.g.dart';
 @riverpod
 class NoticeController extends _$NoticeController {
   bool _disposed = false;
+  bool _isFetching = false;
   int _errorSequence = 0;
+  final Map<String, bool> _queuedReadOverrides = <String, bool>{};
 
   @override
   NoticeState build() {
@@ -19,10 +22,10 @@ class NoticeController extends _$NoticeController {
     return const NoticeState(isLoading: true);
   }
 
-  /// Loads notices from the repository (initial load or pull-to-refresh).
+  /// Loads notices from the repository (initial load, retry, or pull-to-refresh).
   Future<void> loadNotices({bool isRefresh = false}) async {
-    if (isRefresh && state.isRefreshing) return;
-    if (!isRefresh && state.isLoading && state.notices.isNotEmpty) return;
+    if (_isFetching) return;
+    _isFetching = true;
 
     state = state.copyWith(
       isLoading: !isRefresh && state.notices.isEmpty,
@@ -31,27 +34,46 @@ class NoticeController extends _$NoticeController {
     );
 
     try {
-      final notices = await ref.read(getNoticesUseCaseProvider)();
+      final feed = await ref.read(getNoticesUseCaseProvider)();
       if (_disposed) return;
       state = state.copyWith(
-        notices: notices,
+        notices: feed.notices,
+        serverTime: feed.serverTime,
         isLoading: false,
         isRefreshing: false,
         hasLoadError: false,
       );
-    } catch (_) {
+    } catch (e, st) {
+      debugPrint('Failed to load notices: $e\n$st');
       if (_disposed) return;
+      final hadNotices = state.notices.isNotEmpty;
       state = state.copyWith(
         isLoading: false,
         isRefreshing: false,
-        hasLoadError: state.notices.isEmpty,
+        hasLoadError: !hadNotices,
+        actionError: hadNotices
+            ? NoticeActionError(
+                type: NoticeActionType.refresh,
+                sequence: ++_errorSequence,
+              )
+            : state.actionError,
       );
+    } finally {
+      _isFetching = false;
     }
   }
 
   void setFilter(NoticeFilter filter) {
-    if (state.selectedFilter == filter) return;
-    state = state.copyWith(selectedFilter: filter, expandedNoticeId: null);
+    final clearCategory = filter == NoticeFilter.all;
+    if (state.selectedFilter == filter &&
+        (!clearCategory || state.selectedCategory == null)) {
+      return;
+    }
+    state = state.copyWith(
+      selectedFilter: filter,
+      selectedCategory: clearCategory ? null : state.selectedCategory,
+      expandedNoticeId: null,
+    );
   }
 
   void setCategory(NoticeCategory? category) {
@@ -81,8 +103,25 @@ class NoticeController extends _$NoticeController {
   }
 
   /// Optimistically updates a single notice's read status and rolls back on failure.
-  Future<void> setReadState(String noticeId, {required bool isRead}) async {
-    if (state.isBulkMarking || state.pendingNoticeIds.contains(noticeId)) {
+  /// When [allowQueue] is true (e.g. Undo), an action while a save is pending is queued
+  /// and executed right after the in-flight save completes.
+  Future<void> setReadState(
+    String noticeId, {
+    required bool isRead,
+    bool allowQueue = false,
+    bool forceRemote = false,
+  }) async {
+    if (state.isBulkMarking) return;
+
+    if (state.pendingNoticeIds.contains(noticeId)) {
+      if (!allowQueue) return;
+      _queuedReadOverrides[noticeId] = isRead;
+      state = state.copyWith(
+        notices: [
+          for (final item in state.notices)
+            if (item.id == noticeId) item.copyWith(isRead: isRead) else item,
+        ],
+      );
       return;
     }
 
@@ -90,16 +129,14 @@ class NoticeController extends _$NoticeController {
     if (index == -1) return;
 
     final targetNotice = state.notices[index];
-    if (targetNotice.isRead == isRead) return;
+    if (targetNotice.isRead == isRead && !forceRemote) return;
 
-    final previousReadState = targetNotice.isRead;
-    final updatedNotices = [
-      for (final item in state.notices)
-        if (item.id == noticeId) item.copyWith(isRead: isRead) else item,
-    ];
-
+    final previousReadState = forceRemote ? !isRead : targetNotice.isRead;
     state = state.copyWith(
-      notices: updatedNotices,
+      notices: [
+        for (final item in state.notices)
+          if (item.id == noticeId) item.copyWith(isRead: isRead) else item,
+      ],
       pendingNoticeIds: {...state.pendingNoticeIds, noticeId},
       actionError: null,
     );
@@ -110,19 +147,27 @@ class NoticeController extends _$NoticeController {
       final remainingPending = Set<String>.from(state.pendingNoticeIds)
         ..remove(noticeId);
       state = state.copyWith(pendingNoticeIds: remainingPending);
-    } catch (_) {
+
+      if (_queuedReadOverrides.containsKey(noticeId)) {
+        final queued = _queuedReadOverrides.remove(noticeId)!;
+        if (queued != isRead) {
+          await setReadState(noticeId, isRead: queued, forceRemote: true);
+        }
+      }
+    } catch (e, st) {
+      debugPrint('Failed to update notice $noticeId read=$isRead: $e\n$st');
+      _queuedReadOverrides.remove(noticeId);
       if (_disposed) return;
-      final rolledBack = [
-        for (final item in state.notices)
-          if (item.id == noticeId)
-            item.copyWith(isRead: previousReadState)
-          else
-            item,
-      ];
       final remainingPending = Set<String>.from(state.pendingNoticeIds)
         ..remove(noticeId);
       state = state.copyWith(
-        notices: rolledBack,
+        notices: [
+          for (final item in state.notices)
+            if (item.id == noticeId)
+              item.copyWith(isRead: previousReadState)
+            else
+              item,
+        ],
         pendingNoticeIds: remainingPending,
         actionError: NoticeActionError(
           type: isRead
@@ -135,17 +180,21 @@ class NoticeController extends _$NoticeController {
     }
   }
 
-  /// Optimistically marks every notice as read and rolls back all changes on failure.
+  /// Optimistically marks every notice as read and rolls back only affected IDs on failure.
   Future<void> markAllRead() async {
-    if (state.isBulkMarking || state.unreadCount == 0) return;
+    if (state.isBulkMarking ||
+        state.pendingNoticeIds.isNotEmpty ||
+        state.unreadCount == 0) {
+      return;
+    }
 
-    final previousNotices = state.notices;
-    final optimisticNotices = [
-      for (final item in state.notices) item.copyWith(isRead: true),
-    ];
+    final affectedIds = state.notices
+        .where((n) => !n.isRead)
+        .map((n) => n.id)
+        .toSet();
 
     state = state.copyWith(
-      notices: optimisticNotices,
+      notices: [for (final item in state.notices) item.copyWith(isRead: true)],
       isBulkMarking: true,
       actionError: null,
     );
@@ -154,10 +203,17 @@ class NoticeController extends _$NoticeController {
       await ref.read(markAllReadUseCaseProvider)();
       if (_disposed) return;
       state = state.copyWith(isBulkMarking: false);
-    } catch (_) {
+    } catch (e, st) {
+      debugPrint('Failed to mark all notices read: $e\n$st');
       if (_disposed) return;
       state = state.copyWith(
-        notices: previousNotices,
+        notices: [
+          for (final item in state.notices)
+            if (affectedIds.contains(item.id))
+              item.copyWith(isRead: false)
+            else
+              item,
+        ],
         isBulkMarking: false,
         actionError: NoticeActionError(
           type: NoticeActionType.markAllRead,
@@ -167,7 +223,7 @@ class NoticeController extends _$NoticeController {
     }
   }
 
-  /// Retries the failed optimistic action from the snackbar.
+  /// Retries the failed optimistic action or pull-to-refresh from the snackbar.
   Future<void> retryAction(NoticeActionError error) async {
     switch (error.type) {
       case NoticeActionType.markRead:
@@ -180,6 +236,8 @@ class NoticeController extends _$NoticeController {
         }
       case NoticeActionType.markAllRead:
         await markAllRead();
+      case NoticeActionType.refresh:
+        await loadNotices(isRefresh: true);
     }
   }
 }

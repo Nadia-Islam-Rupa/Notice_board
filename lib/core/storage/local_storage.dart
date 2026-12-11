@@ -30,7 +30,8 @@ class LocalStorage {
         }
       }
       return result;
-    } catch (_) {
+    } catch (e, st) {
+      debugPrint('Failed to decode saved notice read states: $e\n$st');
       return const {};
     }
   }
@@ -55,13 +56,13 @@ class LocalStorage {
     await _prefs.remove(AppConstants.readStateStorageKey);
   }
 
-  /// Reads the persisted [ThemeMode], defaulting to [ThemeMode.light].
+  /// Reads the persisted [ThemeMode], defaulting to [ThemeMode.system].
   ThemeMode getThemeMode() {
     final value = _prefs.getString(AppConstants.themeModeStorageKey);
     return switch (value) {
+      'light' => ThemeMode.light,
       'dark' => ThemeMode.dark,
-      'system' => ThemeMode.system,
-      _ => ThemeMode.light,
+      _ => ThemeMode.system,
     };
   }
 

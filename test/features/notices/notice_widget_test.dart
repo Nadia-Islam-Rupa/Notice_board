@@ -6,13 +6,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:notice_board/app/providers/app_providers.dart';
 import 'package:notice_board/core/error/app_exception.dart';
 import 'package:notice_board/core/localization/localization_config.dart';
 import 'package:notice_board/core/storage/local_storage_provider.dart';
 import 'package:notice_board/core/theme/app_theme.dart';
 import 'package:notice_board/features/notices/domain/entities/notice.dart';
 import 'package:notice_board/features/notices/domain/repositories/notice_repository.dart';
+import 'package:notice_board/features/notices/presentation/providers/notice_dependencies.dart';
 import 'package:notice_board/features/notices/presentation/screens/notices_screen.dart';
 import 'package:notice_board/features/notices/presentation/widgets/notice_skeleton.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -36,7 +36,8 @@ void main() {
   late MockNoticeRepository mockRepository;
   late SharedPreferences prefs;
 
-  const sampleNotices = [
+  final serverTime = DateTime(2026, 12, 11, 18, 0);
+  final sampleNotices = [
     Notice(
       id: 'n_001',
       category: NoticeCategory.classes,
@@ -44,7 +45,7 @@ void main() {
       titleBn: 'ক্লাসের সময় পরিবর্তন',
       bodyEn: 'Tomorrow Math class moves to 5 PM.',
       bodyBn: 'আগামীকাল গণিত ক্লাস ৫টায় হবে।',
-      publishedAt: '09:45:00',
+      publishedAt: DateTime(2026, 12, 11, 16, 0),
       isRead: false,
     ),
     Notice(
@@ -54,7 +55,7 @@ void main() {
       titleBn: 'পরীক্ষার অনুস্মারক',
       bodyEn: 'Model Test 2 starts tomorrow at 10 AM.',
       bodyBn: 'মডেল টেস্ট ২ আগামীকাল সকাল ১০টায়।',
-      publishedAt: '16:00:00',
+      publishedAt: DateTime(2026, 12, 11, 12, 0),
       isRead: true,
       attachmentUrl: 'https://notice101.edu/exams/model-test-2',
     ),
@@ -97,11 +98,11 @@ void main() {
   }
 
   testWidgets(
-    'renders loading skeleton then notices list, filters, and expands in place',
+    'renders loading skeleton then notices list, filters, localizes, and expands in place',
     (tester) async {
       when(() => mockRepository.getNotices()).thenAnswer((_) async {
         await Future<void>.delayed(const Duration(milliseconds: 50));
-        return sampleNotices;
+        return (serverTime: serverTime, notices: sampleNotices);
       });
       when(
         () => mockRepository.markNoticeRead('n_001'),
@@ -128,10 +129,11 @@ void main() {
       await tester.tap(find.text('All'));
       await tester.pumpAndSettle();
 
-      // Switch language to Bangla and verify filter chips & notice text localize.
+      // Switch language to Bangla and verify filter chips, digits & notice text localize.
       await tester.tap(find.text('বাং'));
       await tester.pumpAndSettle();
       expect(find.text('সবগুলো'), findsOneWidget);
+      expect(find.text('অপঠিত (১)'), findsOneWidget);
       expect(find.text('পরীক্ষা'), findsOneWidget);
       expect(find.text('ক্লাসের সময় পরিবর্তন'), findsOneWidget);
 
@@ -169,7 +171,7 @@ void main() {
 
     when(
       () => mockRepository.getNotices(),
-    ).thenAnswer((_) async => sampleNotices);
+    ).thenAnswer((_) async => (serverTime: serverTime, notices: sampleNotices));
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
 

@@ -3,10 +3,10 @@ import 'package:notice_board/features/notices/domain/entities/notice.dart';
 
 part 'notice_state.freezed.dart';
 
-/// Identifies which optimistic mutation failed so the UI can show a friendly Retry snackbar.
-enum NoticeActionType { markRead, markUnread, markAllRead }
+/// Identifies which optimistic mutation or refresh failed so the UI can show a friendly Retry snackbar.
+enum NoticeActionType { markRead, markUnread, markAllRead, refresh }
 
-/// Represents a failed optimistic write operation.
+/// Represents a failed optimistic write or refresh operation.
 @freezed
 class NoticeActionError with _$NoticeActionError {
   const factory NoticeActionError({
@@ -23,6 +23,7 @@ class NoticeState with _$NoticeState {
 
   const factory NoticeState({
     @Default([]) List<Notice> notices,
+    DateTime? serverTime,
     @Default(true) bool isLoading,
     @Default(false) bool isRefreshing,
     @Default(false) bool hasLoadError,
@@ -36,12 +37,16 @@ class NoticeState with _$NoticeState {
 
   int get unreadCount => notices.where((n) => !n.isRead).length;
 
+  /// Keeps the currently expanded notice visible in the Unread filter
+  /// until collapsed or the filter changes.
   List<Notice> get filteredNotices {
     return notices.where((notice) {
-      if (selectedFilter == NoticeFilter.unread && notice.isRead) {
+      if (selectedCategory != null && notice.category != selectedCategory) {
         return false;
       }
-      if (selectedCategory != null && notice.category != selectedCategory) {
+      if (selectedFilter == NoticeFilter.unread &&
+          notice.isRead &&
+          notice.id != expandedNoticeId) {
         return false;
       }
       return true;
@@ -50,9 +55,24 @@ class NoticeState with _$NoticeState {
 
   bool get isCompletelyEmpty => !isLoading && !hasLoadError && notices.isEmpty;
 
-  bool get isFilteredEmpty =>
+  bool get isUnreadFilterEmpty =>
       !isLoading &&
       !hasLoadError &&
       notices.isNotEmpty &&
+      selectedFilter == NoticeFilter.unread &&
       filteredNotices.isEmpty;
+
+  bool get isCategoryFilterEmpty =>
+      !isLoading &&
+      !hasLoadError &&
+      notices.isNotEmpty &&
+      selectedFilter == NoticeFilter.all &&
+      selectedCategory != null &&
+      filteredNotices.isEmpty;
+
+  bool get isEmptyView =>
+      isCompletelyEmpty || isUnreadFilterEmpty || isCategoryFilterEmpty;
+
+  /// Hides filter chips on initial loading, empty board, or full error screens.
+  bool get showFilterChips => !isLoading && !hasLoadError && !isCompletelyEmpty;
 }

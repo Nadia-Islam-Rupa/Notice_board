@@ -199,6 +199,7 @@ abstract class _NoticeActionError implements NoticeActionError {
 /// @nodoc
 mixin _$NoticeState {
   List<Notice> get notices => throw _privateConstructorUsedError;
+  DateTime? get serverTime => throw _privateConstructorUsedError;
   bool get isLoading => throw _privateConstructorUsedError;
   bool get isRefreshing => throw _privateConstructorUsedError;
   bool get hasLoadError => throw _privateConstructorUsedError;
@@ -225,6 +226,7 @@ abstract class $NoticeStateCopyWith<$Res> {
   @useResult
   $Res call({
     List<Notice> notices,
+    DateTime? serverTime,
     bool isLoading,
     bool isRefreshing,
     bool hasLoadError,
@@ -255,6 +257,7 @@ class _$NoticeStateCopyWithImpl<$Res, $Val extends NoticeState>
   @override
   $Res call({
     Object? notices = null,
+    Object? serverTime = freezed,
     Object? isLoading = null,
     Object? isRefreshing = null,
     Object? hasLoadError = null,
@@ -271,6 +274,10 @@ class _$NoticeStateCopyWithImpl<$Res, $Val extends NoticeState>
                 ? _value.notices
                 : notices // ignore: cast_nullable_to_non_nullable
                       as List<Notice>,
+            serverTime: freezed == serverTime
+                ? _value.serverTime
+                : serverTime // ignore: cast_nullable_to_non_nullable
+                      as DateTime?,
             isLoading: null == isLoading
                 ? _value.isLoading
                 : isLoading // ignore: cast_nullable_to_non_nullable
@@ -338,6 +345,7 @@ abstract class _$$NoticeStateImplCopyWith<$Res>
   @useResult
   $Res call({
     List<Notice> notices,
+    DateTime? serverTime,
     bool isLoading,
     bool isRefreshing,
     bool hasLoadError,
@@ -368,6 +376,7 @@ class __$$NoticeStateImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? notices = null,
+    Object? serverTime = freezed,
     Object? isLoading = null,
     Object? isRefreshing = null,
     Object? hasLoadError = null,
@@ -384,6 +393,10 @@ class __$$NoticeStateImplCopyWithImpl<$Res>
             ? _value._notices
             : notices // ignore: cast_nullable_to_non_nullable
                   as List<Notice>,
+        serverTime: freezed == serverTime
+            ? _value.serverTime
+            : serverTime // ignore: cast_nullable_to_non_nullable
+                  as DateTime?,
         isLoading: null == isLoading
             ? _value.isLoading
             : isLoading // ignore: cast_nullable_to_non_nullable
@@ -430,6 +443,7 @@ class __$$NoticeStateImplCopyWithImpl<$Res>
 class _$NoticeStateImpl extends _NoticeState {
   const _$NoticeStateImpl({
     final List<Notice> notices = const [],
+    this.serverTime,
     this.isLoading = true,
     this.isRefreshing = false,
     this.hasLoadError = false,
@@ -452,6 +466,8 @@ class _$NoticeStateImpl extends _NoticeState {
     return EqualUnmodifiableListView(_notices);
   }
 
+  @override
+  final DateTime? serverTime;
   @override
   @JsonKey()
   final bool isLoading;
@@ -485,7 +501,7 @@ class _$NoticeStateImpl extends _NoticeState {
 
   @override
   String toString() {
-    return 'NoticeState(notices: $notices, isLoading: $isLoading, isRefreshing: $isRefreshing, hasLoadError: $hasLoadError, selectedFilter: $selectedFilter, selectedCategory: $selectedCategory, expandedNoticeId: $expandedNoticeId, pendingNoticeIds: $pendingNoticeIds, isBulkMarking: $isBulkMarking, actionError: $actionError)';
+    return 'NoticeState(notices: $notices, serverTime: $serverTime, isLoading: $isLoading, isRefreshing: $isRefreshing, hasLoadError: $hasLoadError, selectedFilter: $selectedFilter, selectedCategory: $selectedCategory, expandedNoticeId: $expandedNoticeId, pendingNoticeIds: $pendingNoticeIds, isBulkMarking: $isBulkMarking, actionError: $actionError)';
   }
 
   @override
@@ -494,6 +510,8 @@ class _$NoticeStateImpl extends _NoticeState {
         (other.runtimeType == runtimeType &&
             other is _$NoticeStateImpl &&
             const DeepCollectionEquality().equals(other._notices, _notices) &&
+            (identical(other.serverTime, serverTime) ||
+                other.serverTime == serverTime) &&
             (identical(other.isLoading, isLoading) ||
                 other.isLoading == isLoading) &&
             (identical(other.isRefreshing, isRefreshing) ||
@@ -520,6 +538,7 @@ class _$NoticeStateImpl extends _NoticeState {
   int get hashCode => Object.hash(
     runtimeType,
     const DeepCollectionEquality().hash(_notices),
+    serverTime,
     isLoading,
     isRefreshing,
     hasLoadError,
@@ -543,6 +562,7 @@ class _$NoticeStateImpl extends _NoticeState {
 abstract class _NoticeState extends NoticeState {
   const factory _NoticeState({
     final List<Notice> notices,
+    final DateTime? serverTime,
     final bool isLoading,
     final bool isRefreshing,
     final bool hasLoadError,
@@ -557,6 +577,8 @@ abstract class _NoticeState extends NoticeState {
 
   @override
   List<Notice> get notices;
+  @override
+  DateTime? get serverTime;
   @override
   bool get isLoading;
   @override

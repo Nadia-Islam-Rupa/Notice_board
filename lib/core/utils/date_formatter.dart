@@ -1,17 +1,17 @@
 import 'package:intl/intl.dart';
 
-/// Formats notice `published_at` strings (e.g. `09:45:00` or ISO-8601) for UI display.
+/// Parses and formats notice `published_at` timestamps relative to `server_time`.
 class DateFormatter {
   const DateFormatter._();
 
-  static String formatPublishedTime(String rawTime, {String? locale}) {
+  /// Parses either an ISO-8601 string or an `HH:mm:ss` time-of-day string
+  /// anchored to [referenceTime] (or `DateTime.now()`).
+  static DateTime? parsePublishedAt(String rawTime, {DateTime? referenceTime}) {
     final trimmed = rawTime.trim();
-    if (trimmed.isEmpty) return '';
+    if (trimmed.isEmpty) return null;
 
     final isoParsed = DateTime.tryParse(trimmed);
-    if (isoParsed != null) {
-      return DateFormat.jm(locale).format(isoParsed);
-    }
+    if (isoParsed != null) return isoParsed;
 
     final parts = trimmed.split(':');
     if (parts.length >= 2) {
@@ -24,12 +24,54 @@ class DateFormatter {
           hour < 24 &&
           minute >= 0 &&
           minute < 60) {
-        final now = DateTime.now();
-        final dt = DateTime(now.year, now.month, now.day, hour, minute, second);
-        return DateFormat.jm(locale).format(dt);
+        final ref = (referenceTime ?? DateTime.now()).toLocal();
+        return DateTime(ref.year, ref.month, ref.day, hour, minute, second);
       }
     }
+    return null;
+  }
 
-    return trimmed;
+  /// Formats [publishedAt] as a relative/friendly label (`2 h ago`, `Yesterday`,
+  /// `Mon`, or `9:45 AM`) relative to [referenceTime].
+  static String formatRelative(
+    DateTime? publishedAt, {
+    DateTime? referenceTime,
+    String? locale,
+    String fallback = '',
+  }) {
+    if (publishedAt == null) return fallback;
+
+    final ref = (referenceTime ?? DateTime.now()).toLocal();
+    final localDt = publishedAt.toLocal();
+    final diff = ref.difference(localDt);
+    final isBangla = locale != null && locale.startsWith('bn');
+    final numFmt = NumberFormat.decimalPattern(locale);
+
+    if (diff.inSeconds < 0) {
+      return DateFormat.jm(locale).format(localDt);
+    }
+    if (diff.inMinutes < 1) {
+      return isBangla ? 'এইমাত্র' : 'Just now';
+    }
+    if (diff.inMinutes < 60) {
+      final m = numFmt.format(diff.inMinutes);
+      return isBangla ? '$m মি. আগে' : '$m m ago';
+    }
+    if (diff.inHours < 24 && localDt.day == ref.day) {
+      final h = numFmt.format(diff.inHours);
+      return isBangla ? '$h ঘ. আগে' : '$h h ago';
+    }
+
+    final refDay = DateTime(ref.year, ref.month, ref.day);
+    final targetDay = DateTime(localDt.year, localDt.month, localDt.day);
+    final dayDiff = refDay.difference(targetDay).inDays;
+
+    if (dayDiff == 1) {
+      return isBangla ? 'গতকাল' : 'Yesterday';
+    }
+    if (dayDiff > 1 && dayDiff < 7) {
+      return DateFormat.E(locale).format(localDt);
+    }
+    return DateFormat.MMMd(locale).format(localDt);
   }
 }

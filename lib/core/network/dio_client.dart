@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
+import 'package:notice_board/core/constants/app_constants.dart';
 import 'package:notice_board/core/constants/asset_constants.dart';
 import 'package:notice_board/core/network/mock_api_config.dart';
 
@@ -73,7 +74,7 @@ class MockNoticeInterceptor extends Interceptor {
     if (config.responseDelay > Duration.zero) {
       final delay = method == 'GET'
           ? config.responseDelay
-          : const Duration(milliseconds: 120);
+          : AppConstants.mockWriteDelay;
       await Future<void>.delayed(delay);
     }
 

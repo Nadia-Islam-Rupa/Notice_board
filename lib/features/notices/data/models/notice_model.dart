@@ -1,6 +1,7 @@
 // ignore_for_file: invalid_annotation_target
 
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:notice_board/core/utils/date_formatter.dart';
 import 'package:notice_board/features/notices/domain/entities/notice.dart';
 
 part 'notice_model.freezed.dart';
@@ -26,7 +27,11 @@ class NoticeModel with _$NoticeModel {
   factory NoticeModel.fromJson(Map<String, dynamic> json) =>
       _$NoticeModelFromJson(json);
 
-  Notice toDomain({bool? isReadOverride}) {
+  Notice toDomain({bool? isReadOverride, DateTime? referenceTime}) {
+    final parsed = DateFormatter.parsePublishedAt(
+      publishedAt,
+      referenceTime: referenceTime,
+    );
     return Notice(
       id: id,
       category: NoticeCategory.fromString(category),
@@ -34,7 +39,7 @@ class NoticeModel with _$NoticeModel {
       titleBn: titleBn,
       bodyEn: bodyEn,
       bodyBn: bodyBn,
-      publishedAt: publishedAt,
+      publishedAt: parsed ?? referenceTime ?? DateTime.now(),
       isRead: isReadOverride ?? isRead,
       attachmentUrl: attachmentUrl,
     );
