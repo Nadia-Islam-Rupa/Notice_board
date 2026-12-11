@@ -108,7 +108,9 @@ void main() {
         when(
           () => mockRepository.getNotices(),
         ).thenAnswer((_) async => sampleNotices);
-        when(() => mockRepository.markNoticeRead('n_001')).thenAnswer((_) async {
+        when(() => mockRepository.markNoticeRead('n_001')).thenAnswer((
+          _,
+        ) async {
           await Future<void>.delayed(const Duration(milliseconds: 10));
           throw const NetworkException('Save failed');
         });

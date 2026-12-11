@@ -3,14 +3,14 @@ import 'package:notice_board/core/constants/app_constants.dart';
 /// Controls artificial latency and one-shot debug failure switches for the Mock API.
 class MockApiConfig {
   MockApiConfig({
-    this.responseDelay = AppConstants.verificationApiDelay,
+    this.responseDelay = AppConstants.demoApiDelay,
     this.failNextLoad = false,
     this.failNextSave = false,
     this.returnEmptyNextLoad = false,
   });
 
-  /// Artificial latency applied to every mock API call.
-  /// Defaults to 5 seconds for loading-state verification per assessment brief.
+  /// Artificial latency applied to mock GET requests.
+  /// Defaults to 500ms for snappy local responsiveness; switchable to 5s via debug menu.
   Duration responseDelay;
 
   /// One-shot switch: when true, the next GET /notices call fails once.

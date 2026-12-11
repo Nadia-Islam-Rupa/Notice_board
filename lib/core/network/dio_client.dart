@@ -67,12 +67,15 @@ class MockNoticeInterceptor extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    if (config.responseDelay > Duration.zero) {
-      await Future<void>.delayed(config.responseDelay);
-    }
-
     final path = options.path;
     final method = options.method.toUpperCase();
+
+    if (config.responseDelay > Duration.zero) {
+      final delay = method == 'GET'
+          ? config.responseDelay
+          : const Duration(milliseconds: 120);
+      await Future<void>.delayed(delay);
+    }
 
     if (method == 'GET' && path == '/notices') {
       if (config.consumeFailNextLoad()) {
