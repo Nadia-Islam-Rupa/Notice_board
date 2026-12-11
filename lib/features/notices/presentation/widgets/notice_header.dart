@@ -1,12 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:notice_board/core/localization/localization_config.dart';
-import 'package:notice_board/core/theme/app_colors.dart';
 import 'package:notice_board/core/theme/app_spacing.dart';
+import 'package:notice_board/core/theme/app_theme_colors.dart';
 import 'package:notice_board/features/notices/presentation/widgets/notice_unread_badge.dart';
-
-enum MockDebugAction { toggleDelay, failNextLoad, failNextSave, emptyNextLoad }
 
 /// Top header with screen title, unread badge, Mark all read, and utility actions.
 class NoticeHeader extends StatelessWidget {
@@ -14,26 +11,22 @@ class NoticeHeader extends StatelessWidget {
     super.key,
     required this.unreadCount,
     required this.isBulkMarking,
-    required this.showActions,
-    required this.isVerificationDelay,
     required this.onMarkAllRead,
     required this.onToggleTheme,
-    required this.onDebugAction,
   });
 
   final int unreadCount;
   final bool isBulkMarking;
-  final bool showActions;
-  final bool isVerificationDelay;
   final VoidCallback onMarkAllRead;
   final VoidCallback onToggleTheme;
-  final ValueChanged<MockDebugAction> onDebugAction;
 
   @override
   Widget build(BuildContext context) {
-    final colors = NoticeColors.of(context);
+    final colors = AppThemeColors.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isBangla = context.locale.languageCode == 'bn';
+    final primaryColor = colors.primaryAccent;
+    final currentLocale = context.locale;
+    final isBangla = currentLocale.languageCode == 'bn';
     final canMarkAll = unreadCount > 0 && !isBulkMarking;
 
     return Padding(
@@ -49,111 +42,76 @@ class NoticeHeader extends StatelessWidget {
           Row(
             children: [
               Text(
-                context.tr('notices_title'),
+                'notices_title'.tr(),
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
-              if (showActions) ...[
-                const SizedBox(width: AppSpacing.xs),
-                NoticeUnreadBadge(unreadCount: unreadCount),
-                const Spacer(),
-                TextButton(
-                  onPressed: canMarkAll ? onMarkAllRead : null,
-                  style: TextButton.styleFrom(
-                    foregroundColor: colors.accent,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xs,
-                    ),
+              const SizedBox(width: AppSpacing.xs),
+              NoticeUnreadBadge(unreadCount: unreadCount),
+              const Spacer(),
+              TextButton(
+                onPressed: canMarkAll ? onMarkAllRead : null,
+                style: TextButton.styleFrom(
+                  foregroundColor: primaryColor,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xs,
                   ),
-                  child: isBulkMarking
-                      ? SizedBox(
-                          width: 14,
-                          height: 14,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: colors.accent,
-                          ),
-                        )
-                      : Text(
-                          context.tr('mark_all_read'),
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
                 ),
-              ],
+                child: isBulkMarking
+                    ? SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: primaryColor,
+                        ),
+                      )
+                    : Text(
+                        'mark_all_read'.tr(),
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+              ),
             ],
           ),
-          if (showActions)
-            Row(
-              children: [
-                _UtilityChipButton(
-                  label: isBangla
-                      ? context.tr('language_english')
-                      : context.tr('language_bangla'),
-                  icon: Icons.language_rounded,
-                  onTap: () {
-                    final next = isBangla
-                        ? LocalizationConfig.english
-                        : LocalizationConfig.bangla;
-                    context.setLocale(next);
-                  },
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                IconButton(
-                  tooltip: context.tr('toggle_theme'),
-                  visualDensity: VisualDensity.compact,
-                  onPressed: onToggleTheme,
-                  icon: Icon(
+          Row(
+            children: [
+              _UtilityChipButton(
+                label: isBangla
+                    ? 'language_english'.tr()
+                    : 'language_bangla'.tr(),
+                icon: Icons.language_rounded,
+                onTap: () {
+                  final next = isBangla
+                      ? LocalizationConfig.english
+                      : LocalizationConfig.bangla;
+                  context.setLocale(next);
+                },
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              IconButton(
+                tooltip: 'toggle_theme'.tr(),
+                visualDensity: VisualDensity.compact,
+                onPressed: onToggleTheme,
+                icon: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 250),
+                  transitionBuilder: (child, animation) => RotationTransition(
+                    turns: Tween<double>(begin: 0.75, end: 1.0).animate(
+                      animation,
+                    ),
+                    child: FadeTransition(opacity: animation, child: child),
+                  ),
+                  child: Icon(
                     isDark
                         ? Icons.light_mode_outlined
                         : Icons.dark_mode_outlined,
+                    key: ValueKey(isDark),
                     size: 20,
                   ),
                 ),
-                if (kDebugMode) _buildDebugMenu(context, colors),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDebugMenu(BuildContext context, NoticeColors colors) {
-    return PopupMenuButton<MockDebugAction>(
-      tooltip: context.tr('debug_menu_title'),
-      icon: const Icon(Icons.bug_report_outlined, size: 20),
-      onSelected: onDebugAction,
-      itemBuilder: (context) => [
-        PopupMenuItem(
-          value: MockDebugAction.toggleDelay,
-          child: Row(
-            children: [
-              Icon(
-                isVerificationDelay ? Icons.bolt_rounded : Icons.timer_outlined,
-                size: 18,
-                color: colors.accent,
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Text(
-                isVerificationDelay
-                    ? context.tr('debug_delay_500ms')
-                    : context.tr('debug_delay_5s'),
               ),
             ],
           ),
-        ),
-        const PopupMenuDivider(),
-        PopupMenuItem(
-          value: MockDebugAction.failNextLoad,
-          child: Text(context.tr('debug_fail_next_load')),
-        ),
-        PopupMenuItem(
-          value: MockDebugAction.failNextSave,
-          child: Text(context.tr('debug_fail_next_save')),
-        ),
-        PopupMenuItem(
-          value: MockDebugAction.emptyNextLoad,
-          child: Text(context.tr('debug_empty_next_load')),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -171,7 +129,10 @@ class _UtilityChipButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = NoticeColors.of(context);
+    final colors = AppThemeColors.of(context);
+    final fillColor = colors.accentSoft;
+    final fgColor = colors.primaryAccent;
+
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -181,18 +142,18 @@ class _UtilityChipButton extends StatelessWidget {
           vertical: AppSpacing.xxs + 2,
         ),
         decoration: BoxDecoration(
-          color: colors.accentSoft,
+          color: fillColor,
           borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 15, color: colors.accent),
+            Icon(icon, size: 15, color: fgColor),
             const SizedBox(width: AppSpacing.xxs + 1),
             Text(
               label,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: colors.accent,
+                color: fgColor,
                 fontWeight: FontWeight.w700,
               ),
             ),

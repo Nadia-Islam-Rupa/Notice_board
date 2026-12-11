@@ -4,6 +4,10 @@ import 'package:intl/intl.dart';
 class DateFormatter {
   const DateFormatter._();
 
+  static String formatPublishedTime(DateTime publishedAt, {String? locale}) {
+    return formatRelative(publishedAt, locale: locale);
+  }
+
   /// Parses either an ISO-8601 string or an `HH:mm:ss` time-of-day string
   /// anchored to [referenceTime] (or `DateTime.now()`).
   static DateTime? parsePublishedAt(String rawTime, {DateTime? referenceTime}) {

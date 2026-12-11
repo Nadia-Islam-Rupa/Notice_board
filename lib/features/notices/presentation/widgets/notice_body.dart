@@ -41,18 +41,14 @@ class NoticeBody extends StatelessWidget {
                 physics: const AlwaysScrollableScrollPhysics(),
                 child: SizedBox(
                   height: constraints.maxHeight,
-                  child: NoticeEmptyState(reason: _emptyReason),
+                  child: NoticeEmptyState(
+                    isUnreadFilterEmpty: state.isUnreadFilterEmpty,
+                  ),
                 ),
               ),
             )
           : _buildListView(context),
     );
-  }
-
-  EmptyStateReason get _emptyReason {
-    if (state.isCompletelyEmpty) return EmptyStateReason.noNotices;
-    if (state.isUnreadFilterEmpty) return EmptyStateReason.unreadCaughtUp;
-    return EmptyStateReason.categoryEmpty;
   }
 
   Widget _buildListView(BuildContext context) {
@@ -71,7 +67,6 @@ class NoticeBody extends StatelessWidget {
         final notice = notices[index];
         return NoticeCard(
           notice: notice,
-          serverTime: state.serverTime,
           isExpanded: state.expandedNoticeId == notice.id,
           isPending:
               state.pendingNoticeIds.contains(notice.id) || state.isBulkMarking,

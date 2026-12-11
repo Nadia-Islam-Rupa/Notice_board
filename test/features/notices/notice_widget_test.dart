@@ -133,7 +133,7 @@ void main() {
       await tester.tap(find.text('বাং'));
       await tester.pumpAndSettle();
       expect(find.text('সবগুলো'), findsOneWidget);
-      expect(find.text('অপঠিত (১)'), findsOneWidget);
+      expect(find.text('অপঠিত (1)'), findsOneWidget);
       expect(find.text('পরীক্ষা'), findsOneWidget);
       expect(find.text('ক্লাসের সময় পরিবর্তন'), findsOneWidget);
 

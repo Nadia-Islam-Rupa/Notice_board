@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:notice_board/core/theme/app_colors.dart';
 import 'package:notice_board/core/theme/app_spacing.dart';
+import 'package:notice_board/core/theme/app_theme_colors.dart';
 
 /// Friendly error state shown when loading notices fails.
 class NoticeErrorState extends StatelessWidget {
@@ -11,8 +12,8 @@ class NoticeErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = NoticeColors.of(context);
-    final errorColor = Theme.of(context).colorScheme.error;
+    final colors = AppThemeColors.of(context);
+    final circleBg = colors.errorSoft;
 
     return Center(
       child: Padding(
@@ -21,16 +22,16 @@ class NoticeErrorState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: AppSpacing.stateCircleSize,
-              height: AppSpacing.stateCircleSize,
+              width: 72,
+              height: 72,
               decoration: BoxDecoration(
-                color: colors.errorSoft,
+                color: circleBg,
                 shape: BoxShape.circle,
               ),
-              child: Icon(
+              child: const Icon(
                 Icons.warning_amber_rounded,
-                size: AppSpacing.stateIconSize,
-                color: errorColor,
+                size: 34,
+                color: AppColors.error,
               ),
             ),
             const SizedBox(height: AppSpacing.md),

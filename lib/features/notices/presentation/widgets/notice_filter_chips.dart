@@ -2,9 +2,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:notice_board/core/theme/app_colors.dart';
 import 'package:notice_board/core/theme/app_spacing.dart';
+import 'package:notice_board/core/theme/app_theme_colors.dart';
 import 'package:notice_board/features/notices/domain/entities/notice.dart';
 
-/// Accessible filter chips for All / Unread and bonus Category filters.
+/// Filter chips for All / Unread and bonus Category filters.
 class NoticeFilterChips extends StatelessWidget {
   const NoticeFilterChips({
     super.key,
@@ -23,14 +24,8 @@ class NoticeFilterChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final formattedCount = NumberFormat.decimalPattern(
-      context.locale.toLanguageTag(),
-    ).format(unreadCount);
     final unreadLabel = unreadCount > 0
-        ? context.tr(
-            'filter_unread_count',
-            namedArgs: {'count': formattedCount},
-          )
+        ? '${context.tr('filter_unread')} ($unreadCount)'
         : context.tr('filter_unread');
 
     return Padding(
@@ -42,70 +37,79 @@ class NoticeFilterChips extends StatelessWidget {
         spacing: AppSpacing.xs,
         runSpacing: AppSpacing.xs,
         children: [
-          _buildChip(
-            context,
+          _FilterPill(
             label: context.tr('filter_all'),
-            selected:
-                selectedFilter == NoticeFilter.all && selectedCategory == null,
-            onSelected: (_) => onSelectFilter(NoticeFilter.all),
+            selected: selectedFilter == NoticeFilter.all,
+            onTap: () => onSelectFilter(NoticeFilter.all),
           ),
-          _buildChip(
-            context,
+          _FilterPill(
             label: unreadLabel,
             selected: selectedFilter == NoticeFilter.unread,
-            onSelected: (_) => onSelectFilter(NoticeFilter.unread),
+            onTap: () => onSelectFilter(NoticeFilter.unread),
           ),
-          _buildChip(
-            context,
+          _FilterPill(
             label: context.tr('category_exams'),
             selected: selectedCategory == NoticeCategory.exams,
-            onSelected: (_) => onSelectCategory(NoticeCategory.exams),
+            onTap: () => onSelectCategory(NoticeCategory.exams),
           ),
-          _buildChip(
-            context,
+          _FilterPill(
             label: context.tr('category_classes'),
             selected: selectedCategory == NoticeCategory.classes,
-            onSelected: (_) => onSelectCategory(NoticeCategory.classes),
+            onTap: () => onSelectCategory(NoticeCategory.classes),
           ),
-          _buildChip(
-            context,
+          _FilterPill(
             label: context.tr('category_general'),
             selected: selectedCategory == NoticeCategory.general,
-            onSelected: (_) => onSelectCategory(NoticeCategory.general),
+            onTap: () => onSelectCategory(NoticeCategory.general),
           ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildChip(
-    BuildContext context, {
-    required String label,
-    required bool selected,
-    required ValueChanged<bool> onSelected,
-  }) {
-    final colors = NoticeColors.of(context);
-    final theme = Theme.of(context);
+class _FilterPill extends StatelessWidget {
+  const _FilterPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
-    return ChoiceChip(
-      label: Text(label),
-      selected: selected,
-      onSelected: onSelected,
-      showCheckmark: false,
-      materialTapTargetSize: MaterialTapTargetSize.padded,
-      selectedColor: theme.colorScheme.primary,
-      backgroundColor: colors.readSurface,
-      side: BorderSide(
-        color: selected ? theme.colorScheme.primary : colors.readBorder,
-      ),
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppThemeColors.of(context);
+    final activeBg = AppColors.primary;
+    final inactiveBg = colors.surface;
+    final borderColor = selected ? activeBg : colors.border;
+    final textColor = selected ? Colors.white : colors.primaryText;
+
+    return Material(
+      color: selected ? activeBg : inactiveBg,
+      animationDuration: Duration.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+        side: BorderSide(color: borderColor),
       ),
-      labelStyle: theme.textTheme.labelMedium?.copyWith(
-        color: selected
-            ? theme.colorScheme.onPrimary
-            : theme.colorScheme.onSurface,
-        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm + 2,
+            vertical: AppSpacing.xxs + 3,
+          ),
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: textColor,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            ),
+          ),
+        ),
       ),
     );
   }

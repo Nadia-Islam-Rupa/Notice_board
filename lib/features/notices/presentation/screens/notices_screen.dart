@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:notice_board/app/providers/app_providers.dart';
 import 'package:notice_board/core/constants/app_constants.dart';
 import 'package:notice_board/core/theme/app_spacing.dart';
-import 'package:notice_board/features/notices/presentation/providers/notice_dependencies.dart';
 import 'package:notice_board/features/notices/presentation/providers/notice_provider.dart';
 import 'package:notice_board/features/notices/presentation/state/notice_state.dart';
 import 'package:notice_board/features/notices/presentation/widgets/notice_body.dart';
@@ -19,7 +18,6 @@ class NoticesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(noticeControllerProvider);
     final controller = ref.read(noticeControllerProvider.notifier);
-    final mockConfig = ref.watch(mockApiConfigProvider);
 
     ref.listen<NoticeActionError?>(
       noticeControllerProvider.select((s) => s.actionError),
@@ -54,30 +52,10 @@ class NoticesScreen extends ConsumerWidget {
             NoticeHeader(
               unreadCount: state.unreadCount,
               isBulkMarking: state.isBulkMarking,
-              showActions: state.showFilterChips,
-              isVerificationDelay:
-                  mockConfig.responseDelay == AppConstants.verificationApiDelay,
               onMarkAllRead: controller.markAllRead,
               onToggleTheme: () => ref
                   .read(themeModeControllerProvider.notifier)
                   .toggle(Theme.of(context).brightness),
-              onDebugAction: (action) {
-                switch (action) {
-                  case MockDebugAction.toggleDelay:
-                    mockConfig.responseDelay =
-                        mockConfig.responseDelay ==
-                            AppConstants.verificationApiDelay
-                        ? AppConstants.demoApiDelay
-                        : AppConstants.verificationApiDelay;
-                    (context as Element).markNeedsBuild();
-                  case MockDebugAction.failNextLoad:
-                    mockConfig.failNextLoad = true;
-                  case MockDebugAction.failNextSave:
-                    mockConfig.failNextSave = true;
-                  case MockDebugAction.emptyNextLoad:
-                    mockConfig.returnEmptyNextLoad = true;
-                }
-              },
             ),
             if (state.showFilterChips) ...[
               NoticeFilterChips(
