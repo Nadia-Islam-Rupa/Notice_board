@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:notice_board/core/theme/app_colors.dart';
 import 'package:notice_board/core/theme/app_spacing.dart';
+import 'package:notice_board/core/theme/app_theme_colors.dart';
 
 /// Pulsing skeleton placeholders displayed while notices are loading.
 class NoticeSkeleton extends StatefulWidget {
@@ -33,12 +33,10 @@ class _NoticeSkeletonState extends State<NoticeSkeleton>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final baseColor = isDark
-        ? AppColors.darkSurfaceMuted
-        : AppColors.lightSurfaceMuted;
-    final cardColor = isDark ? AppColors.darkSurface : AppColors.lightSurface;
-    final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final colors = AppThemeColors.of(context);
+    final baseColor = colors.surfaceMuted;
+    final cardColor = colors.surface;
+    final borderColor = colors.border;
 
     return AnimatedBuilder(
       animation: _controller,

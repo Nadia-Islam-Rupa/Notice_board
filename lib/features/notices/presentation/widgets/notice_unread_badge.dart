@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:notice_board/core/theme/app_colors.dart';
 import 'package:notice_board/core/theme/app_spacing.dart';
+import 'package:notice_board/core/theme/app_theme_colors.dart';
 
 /// Displays the current number of unread notices in a high-contrast pill badge.
 class NoticeUnreadBadge extends StatelessWidget {
@@ -15,11 +15,9 @@ class NoticeUnreadBadge extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark
-        ? AppColors.darkSurfaceUnread
-        : AppColors.primaryLight;
-    final fgColor = isDark ? AppColors.darkPrimaryAccent : AppColors.primary;
+    final colors = AppThemeColors.of(context);
+    final bgColor = colors.accentSoft;
+    final fgColor = colors.primaryAccent;
 
     return Container(
       padding: const EdgeInsets.symmetric(

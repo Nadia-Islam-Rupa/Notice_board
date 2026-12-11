@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:notice_board/core/theme/app_colors.dart';
 import 'package:notice_board/core/theme/app_spacing.dart';
 import 'package:notice_board/core/theme/app_text_styles.dart';
+import 'package:notice_board/core/theme/app_theme_colors.dart';
 
 /// Application light and dark theme definitions.
 class AppTheme {
@@ -25,6 +26,7 @@ class AppTheme {
       brightness: Brightness.light,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.lightBackground,
+      extensions: const [AppThemeColors.light],
       textTheme: AppTextStyles.buildTextTheme(isDark: false),
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.lightBackground,
@@ -87,6 +89,7 @@ class AppTheme {
       brightness: Brightness.dark,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.darkBackground,
+      extensions: const [AppThemeColors.dark],
       textTheme: AppTextStyles.buildTextTheme(isDark: true),
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.darkBackground,

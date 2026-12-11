@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:notice_board/core/theme/app_colors.dart';
 import 'package:notice_board/core/theme/app_spacing.dart';
+import 'package:notice_board/core/theme/app_theme_colors.dart';
 import 'package:notice_board/core/utils/date_formatter.dart';
 import 'package:notice_board/features/notices/domain/entities/notice.dart';
 
@@ -27,18 +28,14 @@ class NoticeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppThemeColors.of(context);
     final langCode = context.locale.languageCode;
     final isUnread = !notice.isRead;
 
-    final cardBg = isUnread
-        ? (isDark ? AppColors.darkSurfaceUnread : AppColors.lightSurface)
-        : (isDark ? AppColors.darkSurface : AppColors.lightSurface);
+    final cardBg = isUnread ? colors.surfaceUnread : colors.surface;
     final borderColor = isUnread
-        ? (isDark ? AppColors.darkPrimaryAccent : AppColors.primary).withValues(
-            alpha: 0.45,
-          )
-        : (isDark ? AppColors.darkBorder : AppColors.lightBorder);
+        ? colors.primaryAccent.withValues(alpha: 0.45)
+        : colors.border;
 
     final formattedTime = DateFormatter.formatPublishedTime(
       notice.publishedAt,
@@ -68,6 +65,7 @@ class NoticeCard extends StatelessWidget {
         opacity: isUnread ? 1.0 : 0.72,
         child: Material(
           color: cardBg,
+          animationDuration: Duration.zero,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
             side: BorderSide(color: borderColor, width: isUnread ? 1.4 : 1.0),
@@ -81,9 +79,7 @@ class NoticeCard extends StatelessWidget {
                   ? BoxDecoration(
                       border: Border(
                         left: BorderSide(
-                          color: isDark
-                              ? AppColors.darkPrimaryAccent
-                              : AppColors.primary,
+                          color: colors.primaryAccent,
                           width: 4,
                         ),
                       ),
@@ -117,9 +113,7 @@ class NoticeCard extends StatelessWidget {
                                     child: Icon(
                                       Icons.circle,
                                       size: 8,
-                                      color: isDark
-                                          ? AppColors.darkPrimaryAccent
-                                          : AppColors.primary,
+                                      color: colors.primaryAccent,
                                     ),
                                   ),
                                 Expanded(
@@ -155,9 +149,7 @@ class NoticeCard extends StatelessWidget {
                             ? Icons.keyboard_arrow_up_rounded
                             : Icons.keyboard_arrow_down_rounded,
                         size: 20,
-                        color: isDark
-                            ? AppColors.darkSecondaryText
-                            : AppColors.lightSecondaryText,
+                        color: colors.secondaryText,
                       ),
                     ],
                   ),
@@ -176,9 +168,7 @@ class NoticeCard extends StatelessWidget {
                               children: [
                                 Divider(
                                   height: 1,
-                                  color: isDark
-                                      ? AppColors.darkBorder
-                                      : AppColors.lightBorder,
+                                  color: colors.border,
                                 ),
                                 const SizedBox(height: AppSpacing.sm),
                                 Text(
@@ -191,9 +181,7 @@ class NoticeCard extends StatelessWidget {
                                     avatar: Icon(
                                       Icons.attach_file_rounded,
                                       size: 16,
-                                      color: isDark
-                                          ? AppColors.darkPrimaryAccent
-                                          : AppColors.primary,
+                                      color: colors.primaryAccent,
                                     ),
                                     label: Text('attachment_label'.tr()),
                                     onPressed: () =>
@@ -231,13 +219,9 @@ class _CategoryIconBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isUnread
-        ? (isDark ? AppColors.darkSurfaceMuted : AppColors.primaryLight)
-        : (isDark ? AppColors.darkSurfaceMuted : AppColors.lightSurfaceMuted);
-    final iconColor = isUnread
-        ? (isDark ? AppColors.darkPrimaryAccent : AppColors.primary)
-        : (isDark ? AppColors.darkMutedText : AppColors.lightMutedText);
+    final colors = AppThemeColors.of(context);
+    final bgColor = isUnread ? colors.badgeSoft : colors.surfaceMuted;
+    final iconColor = isUnread ? colors.primaryAccent : colors.mutedText;
 
     final iconData = switch (category) {
       NoticeCategory.exams => Icons.assignment_outlined,
@@ -260,20 +244,20 @@ class _CategoryIconBox extends StatelessWidget {
 class _NewBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppThemeColors.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.xs,
         vertical: 2,
       ),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurfaceMuted : AppColors.primaryLight,
+        color: colors.badgeSoft,
         borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
       ),
       child: Text(
         'badge_new'.tr(),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: isDark ? AppColors.darkPrimaryAccent : AppColors.primary,
+          color: colors.primaryAccent,
           fontWeight: FontWeight.w700,
         ),
       ),

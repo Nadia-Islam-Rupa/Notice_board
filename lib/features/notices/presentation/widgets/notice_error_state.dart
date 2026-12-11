@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:notice_board/core/theme/app_colors.dart';
 import 'package:notice_board/core/theme/app_spacing.dart';
+import 'package:notice_board/core/theme/app_theme_colors.dart';
 
 /// Friendly error state shown when loading notices fails.
 class NoticeErrorState extends StatelessWidget {
@@ -11,8 +12,8 @@ class NoticeErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final circleBg = isDark ? AppColors.darkErrorSoft : AppColors.errorLight;
+    final colors = AppThemeColors.of(context);
+    final circleBg = colors.errorSoft;
 
     return Center(
       child: Padding(

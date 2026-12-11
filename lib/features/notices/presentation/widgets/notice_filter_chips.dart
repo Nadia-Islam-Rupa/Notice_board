@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:notice_board/core/theme/app_colors.dart';
 import 'package:notice_board/core/theme/app_spacing.dart';
+import 'package:notice_board/core/theme/app_theme_colors.dart';
 import 'package:notice_board/features/notices/domain/entities/notice.dart';
 
 /// Filter chips for All / Unread and bonus Category filters.
@@ -80,18 +81,15 @@ class _FilterPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppThemeColors.of(context);
     final activeBg = AppColors.primary;
-    final inactiveBg = isDark ? AppColors.darkSurface : AppColors.lightSurface;
-    final borderColor = selected
-        ? activeBg
-        : (isDark ? AppColors.darkBorder : AppColors.lightBorder);
-    final textColor = selected
-        ? Colors.white
-        : (isDark ? AppColors.darkPrimaryText : AppColors.darkText);
+    final inactiveBg = colors.surface;
+    final borderColor = selected ? activeBg : colors.border;
+    final textColor = selected ? Colors.white : colors.primaryText;
 
     return Material(
       color: selected ? activeBg : inactiveBg,
+      animationDuration: Duration.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
         side: BorderSide(color: borderColor),

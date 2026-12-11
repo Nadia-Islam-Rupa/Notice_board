@@ -1,8 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:notice_board/core/localization/localization_config.dart';
-import 'package:notice_board/core/theme/app_colors.dart';
 import 'package:notice_board/core/theme/app_spacing.dart';
+import 'package:notice_board/core/theme/app_theme_colors.dart';
 import 'package:notice_board/features/notices/presentation/widgets/notice_unread_badge.dart';
 
 /// Top header with screen title, unread badge, Mark all read, and utility actions.
@@ -22,10 +22,9 @@ class NoticeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppThemeColors.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primaryColor = isDark
-        ? AppColors.darkPrimaryAccent
-        : AppColors.primary;
+    final primaryColor = colors.primaryAccent;
     final currentLocale = context.locale;
     final isBangla = currentLocale.languageCode == 'bn';
     final canMarkAll = unreadCount > 0 && !isBulkMarking;
@@ -92,9 +91,21 @@ class NoticeHeader extends StatelessWidget {
                 tooltip: 'toggle_theme'.tr(),
                 visualDensity: VisualDensity.compact,
                 onPressed: onToggleTheme,
-                icon: Icon(
-                  isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-                  size: 20,
+                icon: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 250),
+                  transitionBuilder: (child, animation) => RotationTransition(
+                    turns: Tween<double>(begin: 0.75, end: 1.0).animate(
+                      animation,
+                    ),
+                    child: FadeTransition(opacity: animation, child: child),
+                  ),
+                  child: Icon(
+                    isDark
+                        ? Icons.light_mode_outlined
+                        : Icons.dark_mode_outlined,
+                    key: ValueKey(isDark),
+                    size: 20,
+                  ),
                 ),
               ),
             ],
@@ -118,11 +129,9 @@ class _UtilityChipButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final fillColor = isDark
-        ? AppColors.darkSurfaceUnread
-        : AppColors.primaryLight;
-    final fgColor = isDark ? AppColors.darkPrimaryAccent : AppColors.primary;
+    final colors = AppThemeColors.of(context);
+    final fillColor = colors.accentSoft;
+    final fgColor = colors.primaryAccent;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,

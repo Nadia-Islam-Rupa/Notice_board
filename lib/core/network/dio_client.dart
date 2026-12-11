@@ -1,27 +1,45 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:notice_board/core/constants/asset_constants.dart';
 import 'package:notice_board/core/network/mock_api_config.dart';
+import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
 typedef JsonAssetLoader = Future<String> Function(String assetPath);
 
-/// Creates a [Dio] instance wired with [MockNoticeInterceptor].
+/// Creates a [Dio] instance wired with [PrettyDioLogger] and [MockNoticeInterceptor].
 class DioClient {
-  DioClient({required MockApiConfig config, JsonAssetLoader? assetLoader})
-    : _config = config,
-      _interceptor = MockNoticeInterceptor(
-        config: config,
-        assetLoader: assetLoader ?? rootBundle.loadString,
-      ) {
+  DioClient({
+    required MockApiConfig config,
+    JsonAssetLoader? assetLoader,
+    void Function(Object object)? logPrint,
+  }) : _config = config,
+       _interceptor = MockNoticeInterceptor(
+         config: config,
+         assetLoader: assetLoader ?? rootBundle.loadString,
+       ) {
     dio = Dio(
       BaseOptions(
         baseUrl: 'https://mock.notice101.local',
         connectTimeout: const Duration(seconds: 10),
         receiveTimeout: const Duration(seconds: 10),
       ),
-    )..interceptors.add(_interceptor);
+    )..interceptors.addAll([
+        PrettyDioLogger(
+          requestHeader: true,
+          requestBody: true,
+          responseHeader: false,
+          responseBody: true,
+          error: true,
+          compact: true,
+          maxWidth: 90,
+          enabled: kDebugMode,
+          logPrint: logPrint ?? (object) => debugPrint(object.toString()),
+        ),
+        _interceptor,
+      ]);
   }
 
   late final Dio dio;
@@ -85,6 +103,7 @@ class MockNoticeInterceptor extends Interceptor {
             type: DioExceptionType.connectionError,
             message: 'Simulated network failure while loading notices.',
           ),
+          true,
         );
       }
 
@@ -98,6 +117,7 @@ class MockNoticeInterceptor extends Interceptor {
               'notices': <Map<String, dynamic>>[],
             },
           ),
+          true,
         );
       }
 
@@ -118,6 +138,7 @@ class MockNoticeInterceptor extends Interceptor {
                 .toList(),
           },
         ),
+        true,
       );
     }
 
@@ -130,6 +151,7 @@ class MockNoticeInterceptor extends Interceptor {
             response: Response<void>(requestOptions: options, statusCode: 500),
             message: 'Simulated failure while marking all notices as read.',
           ),
+          true,
         );
       }
 
@@ -148,6 +170,7 @@ class MockNoticeInterceptor extends Interceptor {
           statusCode: 200,
           data: {'updated': updatedCount},
         ),
+        true,
       );
     }
 
@@ -163,6 +186,7 @@ class MockNoticeInterceptor extends Interceptor {
             response: Response<void>(requestOptions: options, statusCode: 500),
             message: 'Simulated failure while updating notice read state.',
           ),
+          true,
         );
       }
 
@@ -178,6 +202,7 @@ class MockNoticeInterceptor extends Interceptor {
             response: Response<void>(requestOptions: options, statusCode: 404),
             message: 'Notice $id not found.',
           ),
+          true,
         );
       }
 
@@ -189,6 +214,7 @@ class MockNoticeInterceptor extends Interceptor {
           statusCode: 200,
           data: {'id': id, 'is_read': markAsRead},
         ),
+        true,
       );
     }
 
@@ -199,6 +225,7 @@ class MockNoticeInterceptor extends Interceptor {
         response: Response<void>(requestOptions: options, statusCode: 404),
         message: 'Unknown mock endpoint: $method $path',
       ),
+      true,
     );
   }
 }
