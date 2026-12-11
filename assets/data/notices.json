@@ -1,0 +1,128 @@
+{
+  "notices": [
+    {
+      "id": "n_001",
+      "category": "classes",
+      "title_en": "Class rescheduled",
+      "title_bn": "ক্লাসের সময় পরিবর্তন",
+      "body_en": "Tomorrow's Math class moves from 4 PM to 5 PM. Please join the updated session link 5 minutes early with your geometry notebook.",
+      "body_bn": "আগামীকালের গণিত ক্লাস বিকাল ৪টার বদলে ৫টায় হবে। জ্যামিতি খাতা নিয়ে নির্ধারিত সময়ের ৫ মিনিট আগে যুক্ত হওয়ার অনুরোধ করা হলো।",
+      "published_at": "09:45:00",
+      "is_read": false
+    },
+    {
+      "id": "n_002",
+      "category": "general",
+      "title_en": "Holiday notice",
+      "title_bn": "ছুটির বিজ্ঞপ্তি",
+      "body_en": "Classes will be off on Monday for the national holiday. Regular academic activities will resume on Tuesday morning.",
+      "body_bn": "জাতীয় ছুটির কারণে সোমবার ক্লাস বন্ধ থাকবে। মঙ্গলবার সকাল থেকে নিয়মিত শিক্ষা কার্যক্রম পুনরায় শুরু হবে।",
+      "published_at": "11:59:59",
+      "is_read": true
+    },
+    {
+      "id": "n_003",
+      "category": "exams",
+      "title_en": "Exam reminder",
+      "title_bn": "পরীক্ষার অনুস্মারক",
+      "body_en": "Model Test 2 starts tomorrow at 10 AM. Be ready 10 minutes early and keep your student ID card and admit slip with you.",
+      "body_bn": "মডেল টেস্ট ২ আগামীকাল সকাল ১০টায় শুরু হবে। ১০ মিনিট আগে প্রস্তুত থাকুন এবং আপনার শিক্ষার্থী আইডি কার্ড ও প্রবেশপত্র সাথে রাখুন।",
+      "published_at": "16:00:01",
+      "is_read": false,
+      "attachment_url": "https://notice101.edu/exams/model-test-2-guidelines"
+    },
+    {
+      "id": "n_004",
+      "category": "general",
+      "title_en": "App update available",
+      "title_bn": "অ্যাপের নতুন সংস্করণ এসেছে",
+      "body_en": "Update the app to get the latest fixes, faster notice loading, and improved offline read-state syncing.",
+      "body_bn": "সর্বশেষ ফিক্স, দ্রুত নোটিশ লোডিং এবং উন্নত অফলাইন রিড-স্টেট সিঙ্কিং পেতে অ্যাপ আপডেট করুন।",
+      "published_at": "17:30:00",
+      "is_read": true
+    },
+    {
+      "id": "n_005",
+      "category": "classes",
+      "title_en": "Live class recording available",
+      "title_bn": "লাইভ ক্লাসের রেকর্ডিং পাওয়া যাচ্ছে",
+      "body_en": "Yesterday's English class recording is now available in the course archive. Review the grammar practice section before Friday.",
+      "body_bn": "গতকালের ইংরেজি ক্লাসের রেকর্ডিং এখন কোর্স আর্কাইভে পাওয়া যাচ্ছে। শুক্রবারের আগে গ্রামার অনুশীলন অংশটি দেখে নিন।",
+      "published_at": "19:00:00",
+      "is_read": true,
+      "attachment_url": "https://notice101.edu/classes/english-recording-05"
+    },
+    {
+      "id": "n_006",
+      "category": "exams",
+      "title_en": "Exam routine published",
+      "title_bn": "পরীক্ষার রুটিন প্রকাশিত হয়েছে",
+      "body_en": "The mid-term examination schedule for all Science and Commerce sections has been published. Check room numbers carefully before exam day.",
+      "body_bn": "বিজ্ঞান ও বাণিজ্য শাখার সকল শ্রেণির অর্ধ-বার্ষিক পরীক্ষার রুটিন প্রকাশিত হয়েছে। পরীক্ষার দিনের আগে কক্ষ নম্বর ভালোভাবে দেখে নিন।",
+      "published_at": "08:30:00",
+      "is_read": false,
+      "attachment_url": "https://notice101.edu/exams/midterm-routine.pdf"
+    },
+    {
+      "id": "n_007",
+      "category": "classes",
+      "title_en": "Physics lab group assignment",
+      "title_bn": "পদার্থবিজ্ঞান ল্যাব গ্রুপ তালিকা",
+      "body_en": "Lab groups for Optics and Electricity experiments have been updated. Group A meets Wednesday at 2 PM in Lab 204.",
+      "body_bn": "অপটিক্স ও তড়িৎ পরীক্ষার জন্য ল্যাব গ্রুপ তালিকা হালনাগাদ করা হয়েছে। গ্রুপ এ বুধবার বিকাল ২টায় ল্যাব ২০৪-এ উপস্থিত থাকবে।",
+      "published_at": "10:15:00",
+      "is_read": false
+    },
+    {
+      "id": "n_008",
+      "category": "general",
+      "title_en": "Library book return deadline",
+      "title_bn": "লাইব্রেরির বই ফেরত দেওয়ার শেষ তারিখ",
+      "body_en": "All borrowed reference books must be returned or renewed by Thursday 4 PM to avoid late fees.",
+      "body_bn": "বিলম্ব ফি এড়াতে ধার নেওয়া সকল রেফারেন্স বই বৃহস্পতিবার বিকাল ৪টার মধ্যে ফেরত বা নবায়ন করতে হবে।",
+      "published_at": "12:20:00",
+      "is_read": true
+    },
+    {
+      "id": "n_009",
+      "category": "exams",
+      "title_en": "Chemistry quiz syllabus",
+      "title_bn": "রসায়ন কুইজের সিলেবাস",
+      "body_en": "Next week's short quiz covers Chapters 3 and 4 (Periodic Trends and Chemical Bonding). Practice sheet is attached.",
+      "body_bn": "আগামী সপ্তাহের সংক্ষিপ্ত কুইজ অধ্যায় ৩ ও ৪ (পর্যায়বৃত্ত ধর্ম ও রাসায়নিক বন্ধন) থেকে হবে। অনুশীলন শীট সংযুক্ত করা হলো।",
+      "published_at": "13:40:00",
+      "is_read": false,
+      "attachment_url": "https://notice101.edu/exams/chem-quiz-practice"
+    },
+    {
+      "id": "n_010",
+      "category": "classes",
+      "title_en": "Extra Bangla literature seminar",
+      "title_bn": "বাংলা সাহিত্য অতিরিক্ত সেমিনার",
+      "body_en": "A special interactive seminar on modern Bangla poetry will be held this Saturday at 11 AM in Auditorium B.",
+      "body_bn": "আধুনিক বাংলা কবিতা বিষয়ক একটি বিশেষ সেমিনার আগামী শনিবার সকাল ১১টায় অডিটোরিয়াম বি-তে অনুষ্ঠিত হবে।",
+      "published_at": "14:50:00",
+      "is_read": true
+    },
+    {
+      "id": "n_011",
+      "category": "general",
+      "title_en": "Tuition fee reminder",
+      "title_bn": "বেতন পরিশোধের অনুস্মারক",
+      "body_en": "Monthly tuition fee payment for the current term is open until the 15th of this month via the student portal.",
+      "body_bn": "চলতি টার্মের মাসিক বেতন পরিশোধ এই মাসের ১৫ তারিখ পর্যন্ত স্টুডেন্ট পোর্টালের মাধ্যমে খোলা থাকবে।",
+      "published_at": "15:10:00",
+      "is_read": false
+    },
+    {
+      "id": "n_012",
+      "category": "exams",
+      "title_en": "Mock viva slot booking",
+      "title_bn": "মক ভাইভা স্লট বুকিং",
+      "body_en": "Students appearing for the final oral assessment must book their 15-minute mock viva slot before Sunday evening.",
+      "body_bn": "চূড়ান্ত মৌখিক মূল্যায়নে অংশগ্রহণকারী শিক্ষার্থীদের রবিবারের সন্ধ্যার মধ্যে ১৫ মিনিটের মক ভাইভা স্লট বুক করতে হবে।",
+      "published_at": "18:05:00",
+      "is_read": true
+    }
+  ]
+}
