@@ -41,14 +41,18 @@ class NoticeBody extends StatelessWidget {
                 physics: const AlwaysScrollableScrollPhysics(),
                 child: SizedBox(
                   height: constraints.maxHeight,
-                  child: NoticeEmptyState(
-                    isUnreadFilterEmpty: state.isUnreadFilterEmpty,
-                  ),
+                  child: NoticeEmptyState(reason: _emptyReason),
                 ),
               ),
             )
           : _buildListView(context),
     );
+  }
+
+  EmptyStateReason get _emptyReason {
+    if (state.isCompletelyEmpty) return EmptyStateReason.noNotices;
+    if (state.isUnreadFilterEmpty) return EmptyStateReason.unreadCaughtUp;
+    return EmptyStateReason.categoryEmpty;
   }
 
   Widget _buildListView(BuildContext context) {

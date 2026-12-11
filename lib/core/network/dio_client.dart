@@ -21,26 +21,28 @@ class DioClient {
          config: config,
          assetLoader: assetLoader ?? rootBundle.loadString,
        ) {
-    dio = Dio(
-      BaseOptions(
-        baseUrl: 'https://mock.notice101.local',
-        connectTimeout: const Duration(seconds: 10),
-        receiveTimeout: const Duration(seconds: 10),
-      ),
-    )..interceptors.addAll([
-        PrettyDioLogger(
-          requestHeader: true,
-          requestBody: true,
-          responseHeader: false,
-          responseBody: true,
-          error: true,
-          compact: true,
-          maxWidth: 90,
-          enabled: kDebugMode,
-          logPrint: logPrint ?? (object) => debugPrint(object.toString()),
-        ),
-        _interceptor,
-      ]);
+    dio =
+        Dio(
+            BaseOptions(
+              baseUrl: 'https://mock.notice101.local',
+              connectTimeout: const Duration(seconds: 10),
+              receiveTimeout: const Duration(seconds: 10),
+            ),
+          )
+          ..interceptors.addAll([
+            PrettyDioLogger(
+              requestHeader: true,
+              requestBody: true,
+              responseHeader: false,
+              responseBody: true,
+              error: true,
+              compact: true,
+              maxWidth: 90,
+              enabled: kDebugMode,
+              logPrint: logPrint ?? (object) => debugPrint(object.toString()),
+            ),
+            _interceptor,
+          ]);
   }
 
   late final Dio dio;

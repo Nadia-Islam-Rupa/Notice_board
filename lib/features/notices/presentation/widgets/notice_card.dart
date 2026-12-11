@@ -78,10 +78,7 @@ class NoticeCard extends StatelessWidget {
               decoration: isUnread
                   ? BoxDecoration(
                       border: Border(
-                        left: BorderSide(
-                          color: colors.primaryAccent,
-                          width: 4,
-                        ),
+                        left: BorderSide(color: colors.primaryAccent, width: 4),
                       ),
                     )
                   : null,
@@ -166,10 +163,7 @@ class NoticeCard extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Divider(
-                                  height: 1,
-                                  color: colors.border,
-                                ),
+                                Divider(height: 1, color: colors.border),
                                 const SizedBox(height: AppSpacing.sm),
                                 Text(
                                   notice.localizedBody(langCode),

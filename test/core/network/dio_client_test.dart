@@ -53,8 +53,14 @@ void main() {
 
       final response = await client.dio.get<Map<String, dynamic>>('/notices');
       expect(response.statusCode, 200);
-      expect(logs.any((line) => line.contains('Request') && line.contains('GET')), isTrue);
-      expect(logs.any((line) => line.contains('Response') && line.contains('200')), isTrue);
+      expect(
+        logs.any((line) => line.contains('Request') && line.contains('GET')),
+        isTrue,
+      );
+      expect(
+        logs.any((line) => line.contains('Response') && line.contains('200')),
+        isTrue,
+      );
 
       logs.clear();
       config.failNextLoad = true;

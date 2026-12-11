@@ -63,6 +63,18 @@ class NoticeController extends _$NoticeController {
     }
   }
 
+  /// Clears in-memory notices and triggers a fresh load (used by debug state simulation).
+  Future<void> resetAndReload() async {
+    if (_isFetching) return;
+    state = state.copyWith(
+      notices: const [],
+      expandedNoticeId: null,
+      hasLoadError: false,
+      isLoading: true,
+    );
+    await loadNotices();
+  }
+
   void setFilter(NoticeFilter filter) {
     final clearCategory = filter == NoticeFilter.all;
     if (state.selectedFilter == filter &&

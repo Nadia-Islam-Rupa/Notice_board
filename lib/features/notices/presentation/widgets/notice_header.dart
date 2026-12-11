@@ -1,9 +1,18 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:notice_board/core/localization/localization_config.dart';
 import 'package:notice_board/core/theme/app_spacing.dart';
 import 'package:notice_board/core/theme/app_theme_colors.dart';
 import 'package:notice_board/features/notices/presentation/widgets/notice_unread_badge.dart';
+
+enum MockDebugAction {
+  toggleDelay,
+  simulateLoading,
+  simulateLoadError,
+  simulateEmpty,
+  failNextSave,
+}
 
 /// Top header with screen title, unread badge, Mark all read, and utility actions.
 class NoticeHeader extends StatelessWidget {
@@ -11,14 +20,18 @@ class NoticeHeader extends StatelessWidget {
     super.key,
     required this.unreadCount,
     required this.isBulkMarking,
+    required this.isVerificationDelay,
     required this.onMarkAllRead,
     required this.onToggleTheme,
+    required this.onDebugAction,
   });
 
   final int unreadCount;
   final bool isBulkMarking;
+  final bool isVerificationDelay;
   final VoidCallback onMarkAllRead;
   final VoidCallback onToggleTheme;
+  final ValueChanged<MockDebugAction> onDebugAction;
 
   @override
   Widget build(BuildContext context) {
@@ -94,9 +107,10 @@ class NoticeHeader extends StatelessWidget {
                 icon: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 250),
                   transitionBuilder: (child, animation) => RotationTransition(
-                    turns: Tween<double>(begin: 0.75, end: 1.0).animate(
-                      animation,
-                    ),
+                    turns: Tween<double>(
+                      begin: 0.75,
+                      end: 1.0,
+                    ).animate(animation),
                     child: FadeTransition(opacity: animation, child: child),
                   ),
                   child: Icon(
@@ -108,10 +122,56 @@ class NoticeHeader extends StatelessWidget {
                   ),
                 ),
               ),
+              if (kDebugMode) _buildDebugMenu(context, colors),
             ],
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildDebugMenu(BuildContext context, AppThemeColors colors) {
+    return PopupMenuButton<MockDebugAction>(
+      tooltip: context.tr('debug_menu_title'),
+      icon: const Icon(Icons.bug_report_outlined, size: 20),
+      onSelected: onDebugAction,
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: MockDebugAction.toggleDelay,
+          child: Row(
+            children: [
+              Icon(
+                isVerificationDelay ? Icons.bolt_rounded : Icons.timer_outlined,
+                size: 18,
+                color: colors.primaryAccent,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                isVerificationDelay
+                    ? context.tr('debug_delay_500ms')
+                    : context.tr('debug_delay_5s'),
+              ),
+            ],
+          ),
+        ),
+        const PopupMenuDivider(),
+        PopupMenuItem(
+          value: MockDebugAction.simulateLoading,
+          child: Text(context.tr('debug_simulate_loading')),
+        ),
+        PopupMenuItem(
+          value: MockDebugAction.simulateLoadError,
+          child: Text(context.tr('debug_fail_next_load')),
+        ),
+        PopupMenuItem(
+          value: MockDebugAction.simulateEmpty,
+          child: Text(context.tr('debug_empty_next_load')),
+        ),
+        PopupMenuItem(
+          value: MockDebugAction.failNextSave,
+          child: Text(context.tr('debug_fail_next_save')),
+        ),
+      ],
     );
   }
 }

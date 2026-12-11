@@ -97,7 +97,10 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
   }
 
   @override
-  AppThemeColors lerp(covariant ThemeExtension<AppThemeColors>? other, double t) {
+  AppThemeColors lerp(
+    covariant ThemeExtension<AppThemeColors>? other,
+    double t,
+  ) {
     if (other is! AppThemeColors) return this;
     return AppThemeColors(
       surface: Color.lerp(surface, other.surface, t)!,

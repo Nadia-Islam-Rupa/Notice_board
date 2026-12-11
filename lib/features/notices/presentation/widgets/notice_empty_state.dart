@@ -3,17 +3,34 @@ import 'package:flutter/material.dart';
 import 'package:notice_board/core/theme/app_spacing.dart';
 import 'package:notice_board/core/theme/app_theme_colors.dart';
 
-/// Friendly empty state for either an empty notice board or an empty Unread filter.
-class NoticeEmptyState extends StatelessWidget {
-  const NoticeEmptyState({super.key, required this.isUnreadFilterEmpty});
+enum EmptyStateReason { noNotices, unreadCaughtUp, categoryEmpty }
 
-  final bool isUnreadFilterEmpty;
+/// Friendly empty state for an empty notice board, Unread filter, or empty category.
+class NoticeEmptyState extends StatelessWidget {
+  const NoticeEmptyState({super.key, required this.reason});
+
+  final EmptyStateReason reason;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppThemeColors.of(context);
-    final circleBg = colors.accentSoft;
-    final iconColor = colors.primaryAccent;
+    final (icon, titleKey, subtitleKey) = switch (reason) {
+      EmptyStateReason.unreadCaughtUp => (
+        Icons.done_all_rounded,
+        'unread_empty_title',
+        'unread_empty_subtitle',
+      ),
+      EmptyStateReason.categoryEmpty => (
+        Icons.filter_none_rounded,
+        'category_empty_title',
+        'category_empty_subtitle',
+      ),
+      EmptyStateReason.noNotices => (
+        Icons.campaign_outlined,
+        'empty_title',
+        'empty_subtitle',
+      ),
+    };
 
     return Center(
       child: Padding(
@@ -22,33 +39,27 @@ class NoticeEmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 72,
-              height: 72,
+              width: AppSpacing.stateCircleSize,
+              height: AppSpacing.stateCircleSize,
               decoration: BoxDecoration(
-                color: circleBg,
+                color: colors.accentSoft,
                 shape: BoxShape.circle,
               ),
               child: Icon(
-                isUnreadFilterEmpty
-                    ? Icons.done_all_rounded
-                    : Icons.campaign_outlined,
-                size: 34,
-                color: iconColor,
+                icon,
+                size: AppSpacing.stateIconSize,
+                color: colors.primaryAccent,
               ),
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
-              isUnreadFilterEmpty
-                  ? context.tr('unread_empty_title')
-                  : context.tr('empty_title'),
+              context.tr(titleKey),
               style: Theme.of(context).textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              isUnreadFilterEmpty
-                  ? context.tr('unread_empty_subtitle')
-                  : context.tr('empty_subtitle'),
+              context.tr(subtitleKey),
               style: Theme.of(context).textTheme.bodySmall,
               textAlign: TextAlign.center,
             ),

@@ -177,4 +177,24 @@ void main() {
 
     expect(find.text('Class rescheduled'), findsOneWidget);
   });
+
+  testWidgets('renders empty state when repository returns no notices', (
+    tester,
+  ) async {
+    when(() => mockRepository.getNotices()).thenAnswer((_) async {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      return (serverTime: serverTime, notices: <Notice>[]);
+    });
+
+    await tester.pumpWidget(buildTestApp());
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      if (find.text('No notices yet').evaluate().isNotEmpty) {
+        break;
+      }
+    }
+    await tester.pumpAndSettle();
+
+    expect(find.text('No notices yet'), findsOneWidget);
+  });
 }

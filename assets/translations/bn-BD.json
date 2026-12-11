@@ -38,7 +38,8 @@
   "debug_menu_title": "মক API ডিবাগ",
   "debug_delay_5s": "৫ সেকেন্ড বিলম্ব (যাচাই)",
   "debug_delay_500ms": "৫০০ মি.সে. বিলম্ব (ডেমো)",
-  "debug_fail_next_load": "পরবর্তী লোড একবার ব্যর্থ করুন",
+  "debug_simulate_loading": "রিলোড (লোডিং দেখান)",
+  "debug_fail_next_load": "লোড ত্রুটি দেখান",
   "debug_fail_next_save": "পরবর্তী সেভ একবার ব্যর্থ করুন",
   "debug_empty_next_load": "পরবর্তী লোডে খালি তালিকা দেখান",
   "debug_scheduled_message": "পরবর্তী অনুরোধের জন্য সক্রিয় করা হয়েছে"

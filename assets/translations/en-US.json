@@ -38,7 +38,8 @@
   "debug_menu_title": "Mock API Debug",
   "debug_delay_5s": "5s delay (Verification)",
   "debug_delay_500ms": "500ms delay (Demo)",
-  "debug_fail_next_load": "Fail next load once",
+  "debug_simulate_loading": "Reload (show loading)",
+  "debug_fail_next_load": "Simulate load error",
   "debug_fail_next_save": "Fail next save once",
   "debug_empty_next_load": "Return empty list once",
   "debug_scheduled_message": "Armed for next request"
