@@ -73,7 +73,8 @@ class NoticeCard extends StatelessWidget {
             side: BorderSide(color: borderColor, width: isUnread ? 1.4 : 1.0),
           ),
           clipBehavior: Clip.antiAlias,
-          child: InkWell(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
             onTap: onTap,
             child: Container(
               decoration: isUnread

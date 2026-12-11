@@ -1,18 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:notice_board/core/constants/app_constants.dart';
 import 'package:notice_board/core/localization/localization_config.dart';
 import 'package:notice_board/core/theme/app_colors.dart';
 import 'package:notice_board/core/theme/app_spacing.dart';
 import 'package:notice_board/features/notices/presentation/widgets/notice_unread_badge.dart';
-
-enum MockDebugAction {
-  toggleDelay,
-  failNextLoad,
-  failNextSave,
-  emptyNextLoad,
-  resetReadStates,
-}
 
 /// Top header with screen title, unread badge, Mark all read, and utility actions.
 class NoticeHeader extends StatelessWidget {
@@ -20,18 +11,14 @@ class NoticeHeader extends StatelessWidget {
     super.key,
     required this.unreadCount,
     required this.isBulkMarking,
-    required this.isVerificationDelay,
     required this.onMarkAllRead,
     required this.onToggleTheme,
-    required this.onDebugAction,
   });
 
   final int unreadCount;
   final bool isBulkMarking;
-  final bool isVerificationDelay;
   final VoidCallback onMarkAllRead;
   final VoidCallback onToggleTheme;
-  final ValueChanged<MockDebugAction> onDebugAction;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +79,7 @@ class NoticeHeader extends StatelessWidget {
                 label: isBangla
                     ? 'language_english'.tr()
                     : 'language_bangla'.tr(),
-                icon: Icons.translate_rounded,
+                icon: Icons.language_rounded,
                 onTap: () {
                   final next = isBangla
                       ? LocalizationConfig.english
@@ -110,62 +97,6 @@ class NoticeHeader extends StatelessWidget {
                   size: 20,
                 ),
               ),
-              PopupMenuButton<MockDebugAction>(
-                tooltip: 'debug_menu_title'.tr(),
-                icon: const Icon(Icons.tune_rounded, size: 20),
-                onSelected: onDebugAction,
-                itemBuilder: (context) => [
-                  PopupMenuItem(
-                    value: MockDebugAction.toggleDelay,
-                    child: Row(
-                      children: [
-                        Icon(
-                          isVerificationDelay
-                              ? Icons.timer_outlined
-                              : Icons.bolt_rounded,
-                          size: 18,
-                          color: primaryColor,
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                        Text(
-                          isVerificationDelay
-                              ? 'debug_delay_500ms'.tr()
-                              : 'debug_delay_5s'.tr(),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const PopupMenuDivider(),
-                  PopupMenuItem(
-                    value: MockDebugAction.failNextLoad,
-                    child: Text('debug_fail_next_load'.tr()),
-                  ),
-                  PopupMenuItem(
-                    value: MockDebugAction.failNextSave,
-                    child: Text('debug_fail_next_save'.tr()),
-                  ),
-                  PopupMenuItem(
-                    value: MockDebugAction.emptyNextLoad,
-                    child: Text('debug_empty_next_load'.tr()),
-                  ),
-                  const PopupMenuDivider(),
-                  PopupMenuItem(
-                    value: MockDebugAction.resetReadStates,
-                    child: Text(
-                      'debug_reset_read_states'.tr(),
-                      style: const TextStyle(color: AppColors.error),
-                    ),
-                  ),
-                ],
-              ),
-              const Spacer(),
-              Text(
-                isVerificationDelay
-                    ? '${AppConstants.verificationApiDelay.inSeconds}s'
-                    : '${AppConstants.demoApiDelay.inMilliseconds}ms',
-                style: Theme.of(context).textTheme.labelSmall,
-              ),
-              const SizedBox(width: AppSpacing.sm),
             ],
           ),
         ],
@@ -188,26 +119,35 @@ class _UtilityChipButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return InkWell(
+    final fillColor = isDark
+        ? AppColors.darkSurfaceUnread
+        : AppColors.primaryLight;
+    final fgColor = isDark ? AppColors.darkPrimaryAccent : AppColors.primary;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
       child: Container(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.xs + 2,
-          vertical: AppSpacing.xxs + 1,
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xxs + 2,
         ),
         decoration: BoxDecoration(
+          color: fillColor,
           borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-          border: Border.all(
-            color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 14),
-            const SizedBox(width: AppSpacing.xxs),
-            Text(label, style: Theme.of(context).textTheme.labelSmall),
+            Icon(icon, size: 15, color: fgColor),
+            const SizedBox(width: AppSpacing.xxs + 1),
+            Text(
+              label,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: fgColor,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ],
         ),
       ),

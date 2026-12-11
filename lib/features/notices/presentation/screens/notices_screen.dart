@@ -7,7 +7,6 @@ import 'package:notice_board/core/theme/app_spacing.dart';
 import 'package:notice_board/features/notices/presentation/providers/notice_provider.dart';
 import 'package:notice_board/features/notices/presentation/state/notice_state.dart';
 import 'package:notice_board/features/notices/presentation/widgets/notice_body.dart';
-import 'package:notice_board/features/notices/presentation/widgets/notice_debug_actions.dart';
 import 'package:notice_board/features/notices/presentation/widgets/notice_filter_chips.dart';
 import 'package:notice_board/features/notices/presentation/widgets/notice_header.dart';
 
@@ -19,7 +18,6 @@ class NoticesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(noticeControllerProvider);
     final controller = ref.read(noticeControllerProvider.notifier);
-    final mockConfig = ref.watch(mockApiConfigProvider);
 
     ref.listen<NoticeActionError?>(
       noticeControllerProvider.select((s) => s.actionError),
@@ -53,13 +51,9 @@ class NoticesScreen extends ConsumerWidget {
             NoticeHeader(
               unreadCount: state.unreadCount,
               isBulkMarking: state.isBulkMarking,
-              isVerificationDelay:
-                  mockConfig.responseDelay == AppConstants.verificationApiDelay,
               onMarkAllRead: controller.markAllRead,
               onToggleTheme: () =>
                   ref.read(themeModeProvider.notifier).toggle(),
-              onDebugAction: (action) =>
-                  handleNoticeDebugAction(context, ref, action),
             ),
             NoticeFilterChips(
               selectedFilter: state.selectedFilter,
