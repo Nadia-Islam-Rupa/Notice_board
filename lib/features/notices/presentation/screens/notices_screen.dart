@@ -28,7 +28,12 @@ class NoticesScreen extends ConsumerWidget {
       noticeControllerProvider.select((s) => s.actionError),
       (previous, next) {
         if (next == null || next.sequence == previous?.sequence) return;
-        _showErrorSnackbar(context, next, () => controller.retryAction(next));
+        _showSnackBar(
+          context,
+          _actionErrorMessage(next.type),
+          actionLabel: 'retry_upper'.tr(),
+          onAction: () => controller.retryAction(next),
+        );
       },
     );
 
@@ -68,117 +73,59 @@ class NoticesScreen extends ConsumerWidget {
     NoticeState state,
     NoticeController controller,
   ) {
-    if (state.isLoading) {
-      return const NoticeSkeleton();
-    }
-
+    if (state.isLoading) return const NoticeSkeleton();
     if (state.hasLoadError) {
       return NoticeErrorState(onRetry: controller.loadNotices);
     }
 
-    if (state.isCompletelyEmpty || state.isFilteredEmpty) {
-      return RefreshIndicator(
-        onRefresh: () => controller.loadNotices(isRefresh: true),
-        child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            child: SizedBox(
-              height: constraints.maxHeight,
-              child: NoticeEmptyState(
-                isUnreadFilterEmpty: state.isFilteredEmpty,
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    final visibleNotices = state.filteredNotices;
     return RefreshIndicator(
       onRefresh: () => controller.loadNotices(isRefresh: true),
-      child: ListView.separated(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md,
-          AppSpacing.xs,
-          AppSpacing.md,
-          AppSpacing.xl,
-        ),
-        itemCount: visibleNotices.length,
-        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-        itemBuilder: (context, index) {
-          final notice = visibleNotices[index];
-          return NoticeCard(
-            notice: notice,
-            isExpanded: state.expandedNoticeId == notice.id,
-            isPending:
-                state.pendingNoticeIds.contains(notice.id) ||
-                state.isBulkMarking,
-            onTap: () => controller.toggleNotice(notice.id),
-            onSwipeToggleRead: () {
-              final nextRead = !notice.isRead;
-              controller.setReadState(notice.id, isRead: nextRead);
-              _showUndoSwipeSnackbar(
-                context,
-                markedRead: nextRead,
-                onUndo: () =>
-                    controller.setReadState(notice.id, isRead: !nextRead),
-              );
-            },
-            onAttachmentTap: (url) {
-              ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(
-                  SnackBar(
-                    duration: AppConstants.snackbarDuration,
-                    content: Text(
-                      'attachment_opened_message'.tr(namedArgs: {'url': url}),
-                    ),
+      child: (state.isCompletelyEmpty || state.isFilteredEmpty)
+          ? LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: SizedBox(
+                  height: constraints.maxHeight,
+                  child: NoticeEmptyState(
+                    isUnreadFilterEmpty: state.isFilteredEmpty,
                   ),
-                );
-            },
-          );
-        },
-      ),
+                ),
+              ),
+            )
+          : _NoticeListView(
+              state: state,
+              controller: controller,
+              onShowSnackBar: (msg, {label, onAction}) => _showSnackBar(
+                context,
+                msg,
+                actionLabel: label,
+                onAction: onAction,
+              ),
+            ),
     );
   }
 
-  void _showErrorSnackbar(
+  String _actionErrorMessage(NoticeActionType type) => switch (type) {
+    NoticeActionType.markRead => 'save_failed_mark_read'.tr(),
+    NoticeActionType.markUnread => 'save_failed_mark_unread'.tr(),
+    NoticeActionType.markAllRead => 'save_failed_mark_all'.tr(),
+  };
+
+  void _showSnackBar(
     BuildContext context,
-    NoticeActionError error,
-    VoidCallback onRetry,
-  ) {
-    final message = switch (error.type) {
-      NoticeActionType.markRead => 'save_failed_mark_read'.tr(),
-      NoticeActionType.markUnread => 'save_failed_mark_unread'.tr(),
-      NoticeActionType.markAllRead => 'save_failed_mark_all'.tr(),
-    };
-
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          duration: AppConstants.snackbarDuration,
-          content: Text(message),
-          action: SnackBarAction(label: 'retry_upper'.tr(), onPressed: onRetry),
-        ),
-      );
-  }
-
-  void _showUndoSwipeSnackbar(
-    BuildContext context, {
-    required bool markedRead,
-    required VoidCallback onUndo,
+    String message, {
+    String? actionLabel,
+    VoidCallback? onAction,
   }) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           duration: AppConstants.snackbarDuration,
-          content: Text(
-            markedRead ? 'marked_as_read'.tr() : 'marked_as_unread'.tr(),
-          ),
-          action: SnackBarAction(label: 'undo'.tr(), onPressed: onUndo),
+          content: Text(message),
+          action: (actionLabel != null && onAction != null)
+              ? SnackBarAction(label: actionLabel, onPressed: onAction)
+              : null,
         ),
       );
   }
@@ -189,8 +136,6 @@ class NoticesScreen extends ConsumerWidget {
     MockDebugAction action,
   ) async {
     final config = ref.read(mockApiConfigProvider);
-    final controller = ref.read(noticeControllerProvider.notifier);
-
     switch (action) {
       case MockDebugAction.toggleDelay:
         config.responseDelay =
@@ -200,28 +145,70 @@ class NoticesScreen extends ConsumerWidget {
         (context as Element).markNeedsBuild();
       case MockDebugAction.failNextLoad:
         config.failNextLoad = true;
-        _showInfoSnackbar(context, 'debug_scheduled_message'.tr());
+        _showSnackBar(context, 'debug_scheduled_message'.tr());
       case MockDebugAction.failNextSave:
         config.failNextSave = true;
-        _showInfoSnackbar(context, 'debug_scheduled_message'.tr());
+        _showSnackBar(context, 'debug_scheduled_message'.tr());
       case MockDebugAction.emptyNextLoad:
         config.returnEmptyNextLoad = true;
-        _showInfoSnackbar(context, 'debug_scheduled_message'.tr());
+        _showSnackBar(context, 'debug_scheduled_message'.tr());
       case MockDebugAction.resetReadStates:
         await ref.read(localStorageProvider).clearReadStates();
         ref.read(dioClientProvider).resetMockState();
-        if (context.mounted) {
-          _showInfoSnackbar(context, 'debug_reset_done'.tr());
-        }
-        await controller.loadNotices();
+        if (context.mounted) _showSnackBar(context, 'debug_reset_done'.tr());
+        await ref.read(noticeControllerProvider.notifier).loadNotices();
     }
   }
+}
 
-  void _showInfoSnackbar(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(duration: const Duration(seconds: 2), content: Text(message)),
-      );
+class _NoticeListView extends StatelessWidget {
+  const _NoticeListView({
+    required this.state,
+    required this.controller,
+    required this.onShowSnackBar,
+  });
+
+  final NoticeState state;
+  final NoticeController controller;
+  final void Function(String message, {String? label, VoidCallback? onAction})
+  onShowSnackBar;
+
+  @override
+  Widget build(BuildContext context) {
+    final notices = state.filteredNotices;
+    return ListView.separated(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.xs,
+        AppSpacing.md,
+        AppSpacing.xl,
+      ),
+      itemCount: notices.length,
+      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+      itemBuilder: (context, index) {
+        final notice = notices[index];
+        return NoticeCard(
+          notice: notice,
+          isExpanded: state.expandedNoticeId == notice.id,
+          isPending:
+              state.pendingNoticeIds.contains(notice.id) || state.isBulkMarking,
+          onTap: () => controller.toggleNotice(notice.id),
+          onSwipeToggleRead: () {
+            final nextRead = !notice.isRead;
+            controller.setReadState(notice.id, isRead: nextRead);
+            onShowSnackBar(
+              nextRead ? 'marked_as_read'.tr() : 'marked_as_unread'.tr(),
+              label: 'undo'.tr(),
+              onAction: () =>
+                  controller.setReadState(notice.id, isRead: !nextRead),
+            );
+          },
+          onAttachmentTap: (url) => onShowSnackBar(
+            'attachment_opened_message'.tr(namedArgs: {'url': url}),
+          ),
+        );
+      },
+    );
   }
 }
