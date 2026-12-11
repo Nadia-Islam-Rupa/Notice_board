@@ -31,7 +31,7 @@ class NoticeUnreadBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
       ),
       child: Text(
-        'unread_count_label'.tr(namedArgs: {'count': '$unreadCount'}),
+        context.tr('unread_count_label', namedArgs: {'count': '$unreadCount'}),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           color: fgColor,
           fontWeight: FontWeight.w700,

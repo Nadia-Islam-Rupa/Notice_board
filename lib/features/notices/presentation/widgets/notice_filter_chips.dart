@@ -23,6 +23,10 @@ class NoticeFilterChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final unreadLabel = unreadCount > 0
+        ? '${context.tr('filter_unread')} ($unreadCount)'
+        : context.tr('filter_unread');
+
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
@@ -33,29 +37,27 @@ class NoticeFilterChips extends StatelessWidget {
         runSpacing: AppSpacing.xs,
         children: [
           _FilterPill(
-            label: 'filter_all'.tr(),
+            label: context.tr('filter_all'),
             selected: selectedFilter == NoticeFilter.all,
             onTap: () => onSelectFilter(NoticeFilter.all),
           ),
           _FilterPill(
-            label: unreadCount > 0
-                ? '${'filter_unread'.tr()} ($unreadCount)'
-                : 'filter_unread'.tr(),
+            label: unreadLabel,
             selected: selectedFilter == NoticeFilter.unread,
             onTap: () => onSelectFilter(NoticeFilter.unread),
           ),
           _FilterPill(
-            label: 'category_exams'.tr(),
+            label: context.tr('category_exams'),
             selected: selectedCategory == NoticeCategory.exams,
             onTap: () => onSelectCategory(NoticeCategory.exams),
           ),
           _FilterPill(
-            label: 'category_classes'.tr(),
+            label: context.tr('category_classes'),
             selected: selectedCategory == NoticeCategory.classes,
             onTap: () => onSelectCategory(NoticeCategory.classes),
           ),
           _FilterPill(
-            label: 'category_general'.tr(),
+            label: context.tr('category_general'),
             selected: selectedCategory == NoticeCategory.general,
             onTap: () => onSelectCategory(NoticeCategory.general),
           ),

@@ -128,6 +128,17 @@ void main() {
       await tester.tap(find.text('All'));
       await tester.pumpAndSettle();
 
+      // Switch language to Bangla and verify filter chips & notice text localize.
+      await tester.tap(find.text('বাং'));
+      await tester.pumpAndSettle();
+      expect(find.text('সবগুলো'), findsOneWidget);
+      expect(find.text('পরীক্ষা'), findsOneWidget);
+      expect(find.text('ক্লাসের সময় পরিবর্তন'), findsOneWidget);
+
+      // Switch back to English before tapping notice.
+      await tester.tap(find.text('EN'));
+      await tester.pumpAndSettle();
+
       // Tap unread notice to expand in place and mark read.
       await tester.tap(find.text('Class rescheduled'));
       await tester.pumpAndSettle();

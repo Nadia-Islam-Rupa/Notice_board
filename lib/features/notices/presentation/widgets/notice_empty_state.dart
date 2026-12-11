@@ -41,16 +41,16 @@ class NoticeEmptyState extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             Text(
               isUnreadFilterEmpty
-                  ? 'unread_empty_title'.tr()
-                  : 'empty_title'.tr(),
+                  ? context.tr('unread_empty_title')
+                  : context.tr('empty_title'),
               style: Theme.of(context).textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
               isUnreadFilterEmpty
-                  ? 'unread_empty_subtitle'.tr()
-                  : 'empty_subtitle'.tr(),
+                  ? context.tr('unread_empty_subtitle')
+                  : context.tr('empty_subtitle'),
               style: Theme.of(context).textTheme.bodySmall,
               textAlign: TextAlign.center,
             ),
